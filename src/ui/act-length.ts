@@ -20,7 +20,7 @@ export function renderLength(root: HTMLElement): void {
     el('h2', { text: 'Fixed length' }),
     el('p', {
       text:
-        'If a packet got shorter at every hop, a mix could read its own position off the length and the last mix would know it was last. Sphinx sizes every header for the maximum path length and fills the unused space with keystream the sender generated in advance. A three-hop packet and a five-hop packet are the same size, byte for byte.',
+        'If a packet got shorter at every hop, a mix could read its own position off the length and the last mix would know it was last. Sphinx sizes every header for the maximum path length and fills the unused space with keystream the sender generated in advance. A three-hop packet and a five-hop packet have the same byte count. Rebuilding samples fresh packet randomness and keeps the relay keys for this page session.',
     })
   );
 
@@ -35,7 +35,7 @@ export function renderLength(root: HTMLElement): void {
   });
   controls.append(
     el('div', { class: 'field' }, [el('label', { for: 'len-hops', text: 'Path length' }), select]),
-    button('Rebuild with fresh keys', () => render(), { class: 'btn', id: 'len-rebuild' })
+    button('Rebuild with fresh packet randomness', () => render(), { class: 'btn', id: 'len-rebuild' })
   );
   root.append(
     controls,

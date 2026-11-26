@@ -34,7 +34,7 @@ export function renderPeel(root: HTMLElement): void {
     el('h2', { text: 'Peel' }),
     el('p', {
       text:
-        'Each mix does the same four things and learns nothing beyond them: it derives a shared secret from the group element in the header and its own private key, checks the MAC over the routing block, strips its own instruction, and re-randomises the group element for the next hop. It never learns the path, its own position on it, or who sent the packet.',
+        'Each mix derives its hop secret, checks the routing-block MAC and reads one instruction. A forwarding mix gets the next hop and blinds the group element. An exit sees END and the delivery identifier, so it knows it is last. The fixed packet size alone tells a relay neither the full route nor the original sender’s identity.',
     })
   );
 
@@ -115,7 +115,7 @@ export function renderPeel(root: HTMLElement): void {
     );
     card.append(
       t.macOk
-        ? verdict('pass', ['MAC verified — this routing block is the one the sender wrote.'])
+        ? verdict('pass', ['MAC verified — this routing block passed the check under the hop secret.'])
         : verdict('fail', ['HMAC_FAIL — the routing block was modified in flight.'])
     );
     card.append(
