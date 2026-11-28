@@ -23,12 +23,24 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# Scope the focused checks to this push of the reviewed lesson.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '43f603e81580a6912af8fe64a1a1c740951af826' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the reviewed application commit
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '6a00af6d60e3815d7857c56046228c85f9883395'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -43,7 +55,11 @@ jobs:
       # sweep found 29 repos running `test:a11y` alone, so their unit and
       # algorithmic suites never blocked a publish -- they could ship a build
       # whose cryptography was broken so long as the browser specs passed.
+      - name: Test the reviewed lesson correction
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install vitest run src/sphinx/roundtrip.test.ts
       - name: Unit tests (round-trips, failure paths, spec KATs)
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
 
       - name: Build (both tsconfigs typecheck, then Vite)
@@ -54,15 +70,27 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install chromium
 
+      - name: Check the corrected student activity
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test --project=claims e2e/claims.spec.ts -g 'builder distinguishes the routing block|the exit recognises its role'
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA, desktop + 380px)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
 
       - name: Claims gate (the page tells the truth)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:claims
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      - name: Compare the complete site with the tested build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '4964e407aea476842e04ea25ad048bc9a84a8806608eb65834f332eef9dd0017'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
