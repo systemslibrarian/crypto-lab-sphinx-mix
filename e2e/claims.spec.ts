@@ -130,6 +130,26 @@ test.describe('the page tells the truth', () => {
     expect(intFrom(summary, /The (\d+) ways/)).toBe(pills.length);
   });
 
+  test('the builder distinguishes the routing block from the header and retires old layers on edit', async ({ page }) => {
+    await page.goto('.');
+    const out = page.locator('#build-out');
+    const next = page.locator('#build-next');
+    for (let hop = 0; hop < 3; hop++) await next.click();
+    await expect(out.locator('.verdict-pass')).toContainText('224 bytes');
+    const sizes = out.locator('details').filter({ hasText: 'Why the routing block is' });
+    await sizes.locator('summary').click();
+    await expect(sizes).toContainText('176 bytes');
+    await expect(sizes).toContainText('224-byte header');
+    await page.locator('#build-msg').fill('A new book');
+    await expect(out.locator('.verdict-pass')).toHaveCount(0);
+    await expect(next).toBeDisabled();
+    await expect(page.locator('#build-back')).toBeDisabled();
+    await expect(page.locator('#build-progress')).toContainText('Message changed');
+    await page.locator('#build-run').click();
+    await expect(next).toBeEnabled();
+    await expect(page.locator('#build-progress')).toHaveText('Step 0 / 3');
+  });
+
   test('the header sizes the hero implies and the length act prints agree, and sum', async ({ page }) => {
     await boot(page);
     await openAct(page, /Fixed length/, '#panel-length');
@@ -670,4 +690,15 @@ test.describe('the page tells the truth', () => {
 test('research boundary is visible in the rendered lesson',async({page})=>{
  await page.goto('./');
  await page.locator('#tab-peel').click(); await page.locator('#peel-step').click(); await expect(page.locator('#peel-out')).toContainText('diffusion/format diagnostics only'); await expect(page.locator('#peel-out')).toContainText('forward-only'); await expect(page.locator('#peel-out')).not.toContainText('the claim it supports');
+});
+
+test('the exit recognises its role and the length panel identifies what a rebuild changes', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#tab-peel').click();
+  await expect(page.locator('#panel-peel')).toContainText('An exit sees END and the delivery identifier');
+  for (let i = 0; i < 3; i++) await page.locator('#peel-step').click();
+  await expect(page.locator('#peel-out')).toContainText('END — this mix is the exit');
+  await page.locator('#tab-length').click();
+  await expect(page.locator('#len-rebuild')).toHaveAccessibleName('Rebuild with fresh packet randomness');
+  await expect(page.locator('#panel-length')).toContainText('keeps the relay keys for this page session');
 });

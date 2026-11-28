@@ -10,7 +10,7 @@ import { network } from './state';
 import { pathOf } from '../sphinx/network';
 import { createPacket, type PacketBuild } from '../sphinx/packet';
 import { randomBytes, toHex } from '../sphinx/bytes';
-import { BETA_LEN, GAMMA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PAYLOAD_LEN } from '../sphinx/params';
+import { ALPHA_LEN, BETA_LEN, GAMMA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PAYLOAD_LEN } from '../sphinx/params';
 
 const PATH = ['Mix A', 'Mix B', 'Mix C'] as const;
 
@@ -18,6 +18,7 @@ export function renderBuild(root: HTMLElement): void {
   clear(root);
   let build: PacketBuild | null = null;
   let step = 0;
+  let builtMessage = '';
 
   root.append(
     el('h2', { text: 'Build a path' }),
@@ -53,9 +54,17 @@ export function renderBuild(root: HTMLElement): void {
   function rebuild(): void {
     const path = pathOf(network, PATH);
     build = createPacket(path, new TextEncoder().encode(msgInput.value), randomBytes(KAPPA));
+    builtMessage = msgInput.value;
     step = 0;
     render();
   }
+
+  msgInput.addEventListener('input', () => {
+    if (!build || msgInput.value === builtMessage) return;
+    build = null;
+    step = 0;
+    render();
+  });
 
   function setStep(next: number): void {
     if (!build) return;
@@ -65,7 +74,12 @@ export function renderBuild(root: HTMLElement): void {
 
   function render(): void {
     clear(out);
-    if (!build) return;
+    if (!build) {
+      backBtn.disabled = true;
+      nextBtn.disabled = true;
+      progress.textContent = 'Message changed. Build the packet to inspect its layers.';
+      return;
+    }
     const b = build;
     const nu = PATH.length;
     progress.textContent = `Step ${step} / ${nu}`;
@@ -170,9 +184,9 @@ export function renderBuild(root: HTMLElement): void {
         ])
       );
       out.append(
-        disclosure('Why the header is exactly (2r + 1)·κ bytes', [
+        disclosure('Why the routing block is (2r + 1)·κ bytes', [
           el('p', {
-            text: `r is the maximum path length — ${MAX_HOPS} here — and κ is the security parameter, ${KAPPA} bytes. The routing block is (2r + 1)·κ = ${BETA_LEN} bytes, the MAC is κ = ${GAMMA_LEN} bytes, and the group element is 32.`,
+            text: `r is the maximum path length — ${MAX_HOPS} here — and κ is the security parameter, ${KAPPA} bytes. The routing block is (2r + 1)·κ = ${BETA_LEN} bytes, the MAC is κ = ${GAMMA_LEN} bytes, and the group element is ${ALPHA_LEN} bytes. The three fields together make the ${HEADER_LEN}-byte header.`,
           }),
           el('p', {
             text: `Each hop consumes exactly 2κ bytes: the next mix's id, and the MAC that mix will check. A mix strips those 2κ bytes off the front and appends 2κ bytes of its own keystream to the back, so the block is the same size going out as coming in. Act 3 shows the filler that makes the appended bytes indistinguishable from real instructions.`,

@@ -74,7 +74,7 @@ function intro(): HTMLElement {
       }),
       el('p', {
         text:
-          'A mix network answers that by routing each message through several relays, called mixes, each of which peels off one layer of encryption and forwards the result. No single mix knows both the sender and the recipient. Sphinx is the packet FORMAT that makes this work: a fixed-size header, one shared secret per hop, and a payload nobody in the middle can mark.',
+          'A mix network answers that by routing each message through several relays, called mixes, each of which peels off one layer of encryption and forwards the result. On a multi-hop route, each relay reads its own routing instruction. The exit recognises the delivery instruction. A fixed-size header and a different secret at each hop protect the route. The header MAC covers the routing block. On delivery, the 16-byte zero prefix checks the decoded payload for corruption. It does not identify the sender.',
       }),
       el('p', {
         text:
