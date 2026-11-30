@@ -695,7 +695,12 @@ test('research boundary is visible in the rendered lesson',async({page})=>{
 
 test('the exit recognises its role and the length panel identifies what a rebuild changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
-  await page.goto('./');
+  // `boot`, not a bare goto: it emulates the reduced-motion preference, which
+  // the stylesheet answers by cancelling `.reveal`. Without it the axe scan
+  // below lands mid-fade and measures 16 contrast failures off blended
+  // colours -- #464c55 and #575b62 at 2.16 and 2.74 against #0e121a -- none of
+  // which is the page's settled palette. 1.4.3 is about the steady state.
+  await boot(page);
   await page.locator('#tab-peel').click();
   await expect(page.locator('#panel-peel')).toContainText('An exit sees END and the delivery identifier');
   for (let i = 0; i < 3; i++) await page.locator('#peel-step').click();

@@ -804,8 +804,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.getByRole('button', { name: 'Next ›' })).toBeDisabled();
   await scanAt('Build: stepped to the end — header complete, Next disabled');
 
-  await openDisclosure(page, /Why the header is exactly/);
-  await scanAt('Build: the header-size disclosure open');
+  // 6a00af6 retitled this from "Why the header is exactly (2r + 1)·κ bytes":
+  // (2r + 1)·κ is the routing block, not the whole header, which also carries
+  // the group element and the integrity tag.
+  await openDisclosure(page, /Why the routing block is/);
+  await scanAt('Build: the routing-block-size disclosure open');
 
   await page.getByRole('button', { name: '‹ Back' }).click();
   await expect(page.locator('#build-progress')).toHaveText('Step 2 / 3');
@@ -837,8 +840,15 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.getByRole('button', { name: 'Peel one hop' }).click();
   await expect(page.locator('#peel-progress')).toHaveText('Hop 3 / 3');
   await expect(page.getByRole('button', { name: 'Peel one hop' })).toBeDisabled();
-  await expect(page.locator('#panel-peel .verdict-pass').last()).toContainText('This was the exit');
-  await scanAt('Peel: the exit hop — no output block, the END marker branch');
+  // 8488ca3 replaced the exit's "This was the exit" pass verdict with the
+  // delivery itself: the heading, the delivery identifier, the recovered
+  // message, and the note that the marker and length checks establish format
+  // rather than authenticity. The last pass verdict in the panel is now the
+  // MAC check, so assert the delivery block instead.
+  await expect(page.locator('#peel-out')).toContainText('Routing completed at the exit');
+  await expect(page.locator('#peel-out')).toContainText('Delivery identifier');
+  await expect(page.locator('#peel-out')).toContainText('They do not authenticate the message.');
+  await scanAt('Peel: the exit hop — the delivery block, the END marker branch');
 
   await page.getByRole('button', { name: 'New packet' }).click();
   await expect(page.locator('#peel-progress')).toContainText('no hop taken yet');
