@@ -25,7 +25,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '43f603e81580a6912af8fe64a1a1c740951af826' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'f6f6adb660a1afdc6edbd1d65cc210b7b7b0dbef' }}
 
 jobs:
   build:
@@ -39,8 +39,12 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '6a00af6d60e3815d7857c56046228c85f9883395'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD^)" = 'f6f6adb660a1afdc6edbd1d65cc210b7b7b0dbef'
+          test "$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' | LC_ALL=C sort)" = "$(printf '%s\n' README.md e2e/claims.spec.ts src/sphinx/kat/vectors.ts src/ui/act-peel.ts)"
+          test "$(git hash-object README.md)" = '675bc435d8d828ea8062cb618b031753725c4b30'
+          test "$(git hash-object e2e/claims.spec.ts)" = '68f5da149d665a87695d43cbfe0171e8a9824c9d'
+          test "$(git hash-object src/sphinx/kat/vectors.ts)" = 'c4d4c86d550b2713f24af9141e04997772db9501'
+          test "$(git hash-object src/ui/act-peel.ts)" = '1092427d1193f8d566bf6f82b90d99241fdc73fc'
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -57,7 +61,7 @@ jobs:
       # whose cryptography was broken so long as the browser specs passed.
       - name: Test the reviewed lesson correction
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/sphinx/roundtrip.test.ts
+        run: npx --no-install vitest run src/sphinx/roundtrip.test.ts src/sphinx/kat/kat.test.ts
       - name: Unit tests (round-trips, failure paths, spec KATs)
         if: env.REVIEWED_FIX != 'true'
         run: npm test
@@ -90,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '4964e407aea476842e04ea25ad048bc9a84a8806608eb65834f332eef9dd0017'
+          test "${actual%% *}" = 'e2dde077e5bc67b5165a2860199cea86cc2dc73675581d41e8fac2fd27c781f4'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

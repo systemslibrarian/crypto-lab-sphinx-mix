@@ -28,7 +28,7 @@ that most explanations of anonymity systems blur:
 | Packet format | **Sphinx** | Danezis & Goldberg, IEEE S&P 2009; [ePrint 2008/475](https://eprint.iacr.org/2008/475) |
 
 The Sphinx paper is a construction and a security proof, not a standards document; there is
-no RFC for it and no published KAT file. It is nevertheless the live packet format behind
+no RFC or external packet test vector for this lab’s teaching profile. It is nevertheless the live packet format behind
 **Nym**, **Katzenpost** and the **Loopix** design, all of which specify their own
 instantiation of the same construction.
 
@@ -270,8 +270,9 @@ mixnets.
   pairs Sphinx packets with Poisson mixing and loop cover traffic, and the source of the
   argument that the packet format alone is not the anonymity story.
 * **Lightning Network onion routing** — BOLT #4 specifies a Sphinx-derived format for HTLC
-  routing, with a 1300-byte routing packet and per-hop shared secrets derived exactly this way.
-  It is the widest deployment of the construction by packet count.
+  routing. The routing-information field is 1,300 bytes. The complete v0 HTLC onion is
+  1,366 bytes: one version byte, a 33-byte public key, the routing-information field, and a
+  32-byte HMAC. This lab’s header MAC is 16 bytes. See [BOLT #4, Packet Structure](https://github.com/lightning/bolts/blob/master/04-onion-routing.md#packet-structure).
 
 LIONESS itself shows up wherever a wide-block PRP is needed on a budget: Sphinx payloads, and
 historically in disk-encryption proposals where a sector must behave as a single block.
@@ -333,7 +334,9 @@ tests** driving the production build in Chromium.
 | Claims | `e2e/claims.spec.ts` (14 tests) | NEG-1 against the live page; the Hamming distance re-derived *in the test* from the two hex dumps on screen; the filler length re-derived from the paper's formula; parts-sum-to-whole on header/payload/packet and instructions/filler; every failure path named on screen; retirement and no-op guards; the `[hidden]` cascade probe |
 | Accessibility | `e2e/a11y.spec.ts` (2 tests) | WCAG 2.1 A/AA, zero violations and zero unexplained `incomplete` results, over ~40 driven states at 1280px and 380px |
 
-Sphinx has no published test vectors, so the KATs pin every **primitive** the construction is
+The lab’s local Sphinx profile uses primitive known-answer tests and complete-packet round trips.
+[BOLT #4](https://github.com/lightning/bolts/blob/master/04-onion-routing.md) publishes test vectors
+for Lightning’s separate profile. Our KATs pin each **primitive** the teaching construction is
 assembled from, at the exact call sites this lab uses — through `mulBase`, `rho` and
 `truncatedMac`, not through the library directly, because a KAT that bypassed this lab's own
 wrappers would still pass if the library were wired up wrong. The Sphinx layer above them is

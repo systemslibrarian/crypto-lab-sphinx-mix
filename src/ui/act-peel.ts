@@ -10,7 +10,7 @@
 import { button, clear, disclosure, el, hexDump, histogram, kv, liveRegion, verdict } from './dom';
 import { network, forgetSeenTags } from './state';
 import { pathOf, directory } from '../sphinx/network';
-import { processPacket, type HopTrace } from '../sphinx/mix';
+import { processPacket, type MixResult } from '../sphinx/mix';
 import { clonePacket, createPacket, type SphinxPacket } from '../sphinx/packet';
 import {
   byteHistogram,
@@ -21,17 +21,19 @@ import {
   toHex,
 } from '../sphinx/bytes';
 import { BETA_LEN, KAPPA } from '../sphinx/params';
+import { unpadMessage } from '../sphinx/payload';
 
 const PATH = ['Mix A', 'Mix B', 'Mix C'] as const;
 
 export function renderPeel(root: HTMLElement): void {
   clear(root);
   let packet: SphinxPacket | null = null;
-  let traces: HopTrace[] = [];
+  let latest: MixResult | null = null;
   let hop = -1;
 
   root.append(
     el('h2', { text: 'Peel' }),
+    el('p', { text: 'This panel creates its own three-hop sample, separate from the Build panel.' }),
     el('p', {
       text:
         'Each mix derives its hop secret, checks the routing-block MAC and reads one instruction. A forwarding mix gets the next hop and blinds the group element. An exit sees END and the delivery identifier, so it knows it is last. The fixed packet size alone tells a relay neither the full route nor the original sender’s identity.',
@@ -56,7 +58,7 @@ export function renderPeel(root: HTMLElement): void {
       randomBytes(KAPPA)
     );
     packet = clonePacket(built.packet);
-    traces = [];
+    latest = null;
     hop = -1;
     render();
   }
@@ -64,17 +66,16 @@ export function renderPeel(root: HTMLElement): void {
   function advance(): void {
     if (!packet || hop >= PATH.length - 1) return;
     const mix = network.mixes.find((m) => m.name === PATH[hop + 1])!;
-    const result = processPacket(mix, packet, directory(network), false);
-    if (result.trace) traces.push(result.trace);
+    latest = processPacket(mix, packet, directory(network), false);
     hop += 1;
-    if (result.kind === 'forward') packet = result.packet;
+    packet = latest.kind === 'forward' ? latest.packet : null;
     render();
   }
 
   function render(): void {
     clear(out);
     progress.textContent = hop < 0 ? 'At the sender — no hop taken yet' : `Hop ${hop + 1} / ${PATH.length}`;
-    stepBtn.disabled = hop >= PATH.length - 1;
+    stepBtn.disabled = !packet || hop >= PATH.length - 1;
 
     const row = el('div', { class: 'hoprow' });
     PATH.forEach((name, i) => {
@@ -95,7 +96,12 @@ export function renderPeel(root: HTMLElement): void {
       return;
     }
 
-    const t = traces[hop]!;
+    if (latest?.kind === 'drop') {
+      out.append(verdict('fail', [`Packet discarded: ${latest.code}.`]));
+      return;
+    }
+    if (!latest) return;
+    const t = latest.trace;
     const card = el('div', { class: 'card reveal' });
     card.append(el('h3', { text: `${t.mixName} processes the packet` }));
     card.append(
@@ -133,14 +139,19 @@ export function renderPeel(root: HTMLElement): void {
     );
     out.append(card);
 
-    if (!t.betaOut) {
+    if (latest.kind === 'deliver') {
+      const delivery = unpadMessage(latest.payload);
       out.append(
-        verdict('pass', [
-          'This was the exit. The routing block named the END marker rather than another mix, so there is nothing left to forward.',
-        ])
+        el('h3', { text: 'Routing completed at the exit' }),
+        kv([['Delivery identifier', toHex(latest.identifier)]]),
+        delivery.message === null
+          ? verdict('fail', [`Payload format rejected: ${delivery.detail}.`])
+          : kv([['Recovered message', new TextDecoder().decode(delivery.message)]]),
+        el('p', { text: 'The marker and length checks establish payload format in this sample. They do not authenticate the message.' })
       );
       return;
     }
+    if (!t.betaOut) return;
 
     // ---- the measurement panel ------------------------------------------
     const bits = BETA_LEN * 8;

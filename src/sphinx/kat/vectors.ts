@@ -1,8 +1,8 @@
 /**
  * Known-answer vectors, copied from the specifications.
  *
- * Sphinx itself has no published test vectors -- the 2009 paper gives a
- * construction and a proof, not a KAT file, and no later RFC standardised it.
+ * This teaching profile has no external packet test vectors. The Lightning
+ * profile has separate published vectors in BOLT #4.
  * So the KATs here pin every PRIMITIVE the construction is assembled from, at
  * the exact call sites this lab uses, and the Sphinx layer above them is
  * covered by round-trip, failure-path and statistical property tests.

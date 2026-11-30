@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -693,11 +694,22 @@ test('research boundary is visible in the rendered lesson',async({page})=>{
 });
 
 test('the exit recognises its role and the length panel identifies what a rebuild changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');
   await page.locator('#tab-peel').click();
   await expect(page.locator('#panel-peel')).toContainText('An exit sees END and the delivery identifier');
   for (let i = 0; i < 3; i++) await page.locator('#peel-step').click();
-  await expect(page.locator('#peel-out')).toContainText('END — this mix is the exit');
+  const result = page.locator('#peel-out');
+  await expect(result).toContainText('END — this mix is the exit');
+  await expect(result).toContainText('Routing completed at the exit');
+  await expect(result).toContainText('meet at the docks');
+  await expect(result.locator('dt:text-is("Delivery identifier") + dd')).toHaveText(/^[0-9a-f]{32}$/);
+  await expect(result).toContainText('They do not authenticate the message.');
+  const scan = await new AxeBuilder({ page }).include('#peel-out')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.locator('#peel-new').click();
+  await expect(result).not.toContainText('Recovered message');
   await page.locator('#tab-length').click();
   await expect(page.locator('#len-rebuild')).toHaveAccessibleName('Rebuild with fresh packet randomness');
   await expect(page.locator('#panel-length')).toContainText('keeps the relay keys for this page session');
