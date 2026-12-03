@@ -33,19 +33,6 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Check the authorized Sphinx Mix teaching revision
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
-                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            exit 0
-          fi
-          test "$(git rev-parse HEAD^)" = '95d6029fcbdf5e74feb2212b3c85808739812895' || exit 0
-          source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '020aa5678c922433f9dc9364fb3d080419ac119db9d5ce0e2f21eeede2f1e0d0'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
-
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -71,14 +58,13 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: ${{ steps.lesson-publication.outputs.approved == 'true' && '24' || '22' }}
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Unit tests (round-trips, failure paths, spec KATs)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
 
       - name: Build (both tsconfigs typecheck, then Vite)
@@ -90,26 +76,10 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA, desktop + 380px)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
 
       - name: Claims gate (the page tells the truth)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:claims
-
-      - name: Verify ordinary packet delivery, primitive vectors and the exact build
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test -- src/sphinx/roundtrip.test.ts src/sphinx/kat/kat.test.ts -t 'Sphinx end-to-end|ristretto255|RFC 8439|RFC 4231|FIPS 180'
-          npm run test:claims -- --grep 'the introductory scope agrees'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          57f58e06f49b203edc0b8fbfe8e80da22f831666dd3e9179c5980a844a72e792  dist/assets/index-CABv8GXd.css
-          439b1fe50837455d63ef0e1c61f26f90d32af3006d92b3cc78823f45806cdd97  dist/assets/index-Cqykpc4X.js
-          bd69701f8a6147f29a34adc71fb7eaee711046e3d81790feba1e005130ef9b81  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
