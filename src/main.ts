@@ -78,7 +78,7 @@ function intro(): HTMLElement {
       }),
       el('p', {
         text:
-          'The whole lab exists to separate two things that sound the same and are not. Bitwise unlinkability is a property of the packet — an observer cannot match a mix’s input bytes to its output bytes. Anonymity is a property of the traffic — an observer cannot work out who is talking to whom. The first does not produce the second, and act 6 shows you exactly how it fails to.',
+          'A packet can change at every hop while traffic patterns still reveal who is talking to whom. Peel measures changes in the routing bytes. Those measurements describe diffusion and format. A computational unlinkability guarantee instead limits an observer’s ability to link packets under a specified adversary model.',
       }),
     ])
   );
@@ -108,12 +108,13 @@ function negativeClaim(): HTMLElement {
     el('span', { class: 'callout-label', text: 'WHAT SPHINX DOES NOT PROVE' }),
     el('p', {
       text:
-        'Sphinx provides bitwise unlinkability between a mix’s input and its output, hidden path position, and tagging resistance. It does not provide anonymity. Anonymity comes from mixing and from traffic conditions the packet format cannot supply.',
+        'Sphinx aims to hide the correspondence between incoming and outgoing packets. A security proof applies to the specific construction and adversary model it analyses. A 2024 analysis proves a modified Sphinx construction under Gap Diffie–Hellman. The browser’s forward-only profile illustrates the packet mechanics. Anonymity also depends on how the network mixes real traffic.',
     }),
     el('p', {
       text:
-        'Two of those three have a published limit, and act 7 runs both. Position is hidden from the mixes in the middle, but in the original design the last mix can count its zero padding and learn how long the path was; and a payload an adversary cannot mark recognisably can still be destroyed, which the far end notices (Kuhn, Beck and Strufe, arXiv:1910.13772).',
+        'Act 7 illustrates two published limits of the original design. The exit may learn the path length from its zero padding, and delivery can still fail when a payload is corrupted (Kuhn, Beck and Strufe, arXiv:1910.13772).',
     }),
+    el('a', { href: 'https://doi.org/10.56553/popets-2024-0140', text: 'Read the 2024 Sphinx security analysis' }),
     el('p', {
       text:
         'The evidence is act 6’s first preset: one sender, immediate forwarding. Every MAC verifies and the packet diagnostics pass — and the anonymity-set entropy is exactly 0 bits, so an observer holding no keys traces every packet from end to end. Passing packet checks, yet no anonymity in this traffic model.',

@@ -13,8 +13,9 @@ network get traced end to end with every cryptographic check green.
 A browser demo of the **Sphinx mix-network packet format**, built to teach one distinction
 that most explanations of anonymity systems blur:
 
-> **Bitwise unlinkability is a property of the packet format. Anonymity is a property of
-> the traffic. The first does not produce the second.**
+> **Packet diffusion changes the bytes. A computational unlinkability guarantee limits an
+> observer’s ability to link packets under a specified model. Traffic anonymity also
+> depends on the network and its traffic.**
 
 **The primitives, exactly.**
 
@@ -65,9 +66,10 @@ a stream cipher keyed by the narrow left half with a keyed hash of the wide righ
 R ^= S(L ^ k1)      L ^= H(k2, R)      R ^= S(L ^ k3)      L ^= H(k4, R)
 ```
 
-One flipped ciphertext bit randomises all 1024 bytes. The change is still invisible to the
-mixes — but it is no longer a *signal*, because the adversary cannot recognise its own mark
-on the far side. `src/sphinx/lioness.test.ts` measures both behaviours side by side.
+The wide-block permutation typically spreads a change across the payload. The header MAC
+covers only the routing block, so an altered payload can still reach the exit and fail its
+format check. Diffusion measurements describe these sample changes. A tagging-resistance
+guarantee depends on the packet construction and adversary model.
 
 **Parameters.** κ = 16 bytes, r = 5 (maximum path length), routing block β = (2r+1)·κ = 176
 bytes, header = 224 bytes, payload = 1024 bytes, whole packet = 1248 bytes — for *every*
@@ -141,11 +143,9 @@ at.
 
 ## When to Use It
 
-**Use a Sphinx-style mix format when** you need to hide *who is talking to whom* from an
-adversary who can see the network, and you can accept latency measured in seconds to minutes.
-Its distinguishing properties are a header whose size is independent of path length, a
-per-hop shared secret nobody else can derive, replay resistance, and payload tagging
-resistance — all in a single compact format.
+**Use this exhibit to study** a fixed-size routing header, per-hop shared secrets, and replay
+checks. In a mix network, the packet format is one part of the design. Traffic anonymity also
+depends on the traffic model, the mixing strategy, and the adversary’s observations.
 
 **Do NOT use it when:**
 

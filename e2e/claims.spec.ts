@@ -35,6 +35,50 @@ import { expect, test, type Page } from '@playwright/test';
  * evidence fixture IS a test.
  */
 
+test('the introductory scope agrees with honest packet measurements', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await boot(page);
+  const scope = page.getByRole('region', { name: 'What this does not prove' });
+  await expect(scope.getByRole('link', { name: 'Read the 2024 Sphinx security analysis' }))
+    .toHaveAttribute('href', 'https://doi.org/10.56553/popets-2024-0140');
+  await expect(scope).toContainText('under Gap Diffie–Hellman');
+
+  await openAct(page, /Build a path/, '#panel-build');
+  const build = page.locator('#panel-build');
+  for (let i = 0; i < 3; i++) await build.getByRole('button', { name: /Next/ }).click();
+  await expect(build.getByText(/Header complete/)).toBeVisible();
+  await build.getByRole('textbox', { name: 'Message' }).fill('garden 🍋');
+  await expect(build.getByText(/Header complete/)).toHaveCount(0);
+  await expect(build.getByRole('button', { name: /Next/ })).toBeDisabled();
+
+  await openAct(page, /^Peel$/, '#panel-peel');
+  const peel = page.locator('#panel-peel');
+  const step = peel.getByRole('button', { name: 'Peel one hop' });
+  await expect(peel.getByText('Recovered message')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await step.click();
+  await expect(step).toBeDisabled();
+  await expect(peel.getByText('meet at the docks', { exact: true })).toBeVisible();
+  await expect(peel.getByText(/They do not authenticate the message/)).toBeVisible();
+  await peel.getByRole('button', { name: 'New packet' }).click();
+  await expect(peel.getByText('Recovered message')).toHaveCount(0);
+
+  await openAct(page, /Fixed length/, '#panel-length');
+  const sizes = page.locator('#panel-length .verdict-pass');
+  for (const n of ['1', '5']) {
+    await page.getByLabel('Path length', { exact: true }).selectOption(n);
+    const line = await sizes.innerText();
+    const header = intFrom(line, /Header (\d+) bytes/);
+    const payload = intFrom(line, /payload (\d+) bytes/);
+    const packet = intFrom(line, /packet (\d+) bytes/);
+    expect(header).toBe(32 + 11 * 16 + 16);
+    expect(packet).toBe(header + payload);
+    expect(packet).toBe(1248);
+  }
+  const scan = await new AxeBuilder({ page }).include('.callout-neg')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 const KAPPA = 16;
 const MAX_HOPS = 5;
 

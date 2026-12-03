@@ -25,8 +25,8 @@
  *  1. The paper writes every derived key as kappa bits. We derive full-width
  *     32-byte keys for ChaCha20, HMAC-SHA256 and LIONESS and truncate only the
  *     header MAC to kappa. A 16-byte ChaCha20 key does not exist, so the
- *     literal reading is not implementable; truncating the tag to 128 bits is
- *     what every deployed Sphinx does.
+ *     literal reading is not implementable. This teaching profile truncates
+ *     the header MAC to 128 bits. Lightning BOLT #4 uses a 32-byte HMAC.
  *
  *  2. The paper's final routing block is (Delta || I || pad), where Delta is a
  *     variable-length destination encoding. This lab has one recipient, so
