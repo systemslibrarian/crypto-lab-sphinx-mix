@@ -407,9 +407,9 @@ test.describe('the page tells the truth', () => {
     await expect(page.locator('#panel-timing .meter')).toBeVisible({ timeout: 120_000 });
 
     await expect(page.locator('#panel-timing .pill-ok').first()).toHaveText(
-      'ALL CRYPTOGRAPHIC CHECKS PASSED'
+      'ALL PERFORMED PACKET CHECKS PASSED'
     );
-    await expect(page.locator('#panel-timing .pill-bad').first()).toHaveText('EVERY PACKET TRACED');
+    await expect(page.locator('#panel-timing .pill-bad').first()).toHaveText('EVERY DELIVERED PACKET TRACED');
     await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('traced end to end');
 
     const kvText = await page.locator('#panel-timing .kv').innerText();
@@ -437,7 +437,7 @@ test.describe('the page tells the truth', () => {
 
     // The page's prose claim and the fixture must agree.
     const claim = await page.locator('.callout-neg').innerText();
-    expect(claim).toContain('does not provide anonymity');
+    expect(claim).toContain('no anonymity in this traffic model');
     expect(claim).toContain('0 bits');
   });
 
@@ -447,7 +447,7 @@ test.describe('the page tells the truth', () => {
     await expect(page.locator('#panel-timing .meter')).toBeVisible({ timeout: 120_000 });
 
     await page.getByRole('button', { name: /eight senders, pool of 6/ }).click();
-    await expect(page.locator('#panel-timing .verdict-pass')).toBeVisible({ timeout: 180_000 });
+    await expect(page.locator('#panel-timing .verdict-info')).toBeVisible({ timeout: 180_000 });
 
     const kvText = await page.locator('#panel-timing .kv').innerText();
     const h = floatFrom(kvText, /Mean entropy H\s*([\d.]+) bits/);
@@ -464,7 +464,7 @@ test.describe('the page tells the truth', () => {
 
     // The cryptography did not change: it is still all green.
     await expect(page.locator('#panel-timing .pill-ok').first()).toHaveText(
-      'ALL CRYPTOGRAPHIC CHECKS PASSED'
+      'ALL PERFORMED PACKET CHECKS PASSED'
     );
 
     // parts-sum-to-whole: delivered + still-held cannot exceed what was built.
@@ -793,4 +793,35 @@ test('the exit recognises its role and the length panel identifies what a rebuil
   await page.locator('#tab-length').click();
   await expect(page.locator('#len-rebuild')).toHaveAccessibleName('Rebuild with fresh packet randomness');
   await expect(page.locator('#panel-length')).toContainText('keeps the relay keys for this page session');
+});
+
+test('timing results retire on edit and empty delivery has no entropy verdict', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.getByRole('tab', { name: /Timing correlation/ }).click();
+  const panel = page.locator('#panel-timing');
+  const result = panel.locator('#tc-out');
+  await expect(result.locator('.meter')).toBeVisible();
+  await expect(result).toContainText('EVERY DELIVERED PACKET TRACED');
+  await panel.locator('#tc-preset-neg').click();
+  await expect(result).toContainText('2 of 2 packets');
+
+  await panel.locator('#tc-strategy').selectOption('pool');
+  await panel.locator('#tc-threshold').fill('8');
+  await expect(result.locator('.meter')).toHaveCount(0);
+  await expect(panel.locator('#tc-status')).toContainText('Settings changed');
+  await panel.getByRole('button', { name: 'Run the network' }).click();
+  await expect(result).toContainText('No packets delivered');
+  await expect(result).toContainText('0 of 2 packets');
+  await expect(result).toContainText('No delivered packet was available for an entropy calculation');
+  await expect(result.locator('.meter, .verdict-pass, .pill-ok')).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).include('#tc-out')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  await panel.locator('#tc-strategy').selectOption('immediate');
+  await panel.getByRole('button', { name: 'Run the network' }).click();
+  await expect(result.locator('.meter')).toBeVisible();
+  await expect(result).toContainText('2 of 2 packets');
+  await expect(result.locator('thead')).toContainText('Effective size (2^H)');
 });

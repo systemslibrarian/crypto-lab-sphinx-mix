@@ -940,11 +940,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await openTab(page, /Timing correlation/, '#panel-timing');
   await expect(page.locator('#panel-timing .meter')).toBeVisible({ timeout: 90_000 });
   await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('traced end to end');
-  await expect(page.locator('#panel-timing .pill-ok').first()).toContainText('ALL CRYPTOGRAPHIC CHECKS PASSED');
+  await expect(page.locator('#panel-timing .pill-ok').first()).toContainText('ALL PERFORMED PACKET CHECKS PASSED');
   await scanAt('Timing: one sender, immediate forwarding — all green and fully traced');
 
   await page.getByRole('button', { name: /eight senders, pool of 6/ }).click();
-  await expect(page.locator('#panel-timing .verdict-pass')).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator('#panel-timing .verdict-info')).toBeVisible({ timeout: 120_000 });
   await scanAt('Timing: eight senders behind a pool mix — the ambiguous state');
 
   await openDisclosure(page, /How the entropy is computed/);

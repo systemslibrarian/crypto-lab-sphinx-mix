@@ -20,13 +20,14 @@ export function renderTiming(root: HTMLElement): void {
     el('h2', { text: 'Timing correlation' }),
     el('p', {
       text:
-        'Everything so far has been about the packet: unlinkable bytes, a header that never changes length, a payload an adversary cannot mark. None of it says anything about WHEN packets move. An observer who sees every link, holds no key, and breaks no cryptography can still count and time — and counting is often enough.',
+        'Packet checks and fixed lengths describe the packet format. In this traffic model, an observer sees every link and knows the scheduling rule. The entropy calculation describes uncertainty about the sender of each delivered packet.',
     })
   );
 
   const controls = el('div', { class: 'controls' });
   const senders = slider('tc-senders', 'Senders', { min: 1, max: 8, value: config.senders }, (v) => {
     config.senders = v;
+    retireResult();
   });
   const perSender = slider(
     'tc-packets',
@@ -34,10 +35,12 @@ export function renderTiming(root: HTMLElement): void {
     { min: 1, max: 2, value: config.packetsPerSender },
     (v) => {
       config.packetsPerSender = v;
+      retireResult();
     }
   );
   const cover = slider('tc-cover', 'Cover packets each', { min: 0, max: 2, value: config.coverPerReal }, (v) => {
     config.coverPerReal = v;
+      retireResult();
   });
   const strategy = el('select', { id: 'tc-strategy' }) as HTMLSelectElement;
   strategy.append(
@@ -47,6 +50,7 @@ export function renderTiming(root: HTMLElement): void {
   strategy.addEventListener('change', () => {
     config.strategy = strategy.value as TrafficConfig['strategy'];
     threshold.input.disabled = config.strategy === 'immediate';
+    retireResult();
   });
   const threshold = slider(
     'tc-threshold',
@@ -54,6 +58,7 @@ export function renderTiming(root: HTMLElement): void {
     { min: 2, max: 8, value: config.poolThreshold },
     (v) => {
       config.poolThreshold = v;
+      retireResult();
     }
   );
   threshold.input.disabled = true;
@@ -82,9 +87,14 @@ export function renderTiming(root: HTMLElement): void {
     { class: 'btn', id: 'tc-preset-crowd' }
   );
   const actions = el('div', { class: 'controls' }, [runBtn, presetA, presetB]);
-  const status = el('p', { class: 'status-line', id: 'tc-status' });
+  const status = el('p', { class: 'status-line', id: 'tc-status', role: 'status' });
   const out = liveRegion('tc-out');
   root.append(controls, actions, status, out);
+
+  function retireResult(): void {
+    clear(out);
+    status.textContent = 'Settings changed. Run the network to measure them.';
+  }
 
   function applyPreset(p: Partial<TrafficConfig>): void {
     Object.assign(config, p);
@@ -99,26 +109,53 @@ export function renderTiming(root: HTMLElement): void {
 
   async function run(): Promise<void> {
     if (busy) return;
-    busy = true;
-    runBtn.disabled = true;
+    setBusy(true);
     clear(out);
     status.textContent = 'Building real Sphinx packets…';
     try {
       const result = await runTraffic({ ...config }, network, undefined, (built, total) => {
         status.textContent = `Building real Sphinx packets… ${built} of ${total}`;
       });
-      status.textContent = `${result.injected} real packets built and routed through ${result.rounds} scheduling rounds.`;
+      status.textContent = `${result.injected} packets entered the network over ${result.rounds} scheduling rounds.`;
       render(result);
+    } catch {
+      status.textContent = 'The network run did not finish. Run it again to measure these settings.';
     } finally {
-      busy = false;
-      runBtn.disabled = false;
+      setBusy(false);
     }
+  }
+
+  function setBusy(value: boolean): void {
+    busy = value;
+    for (const control of [runBtn, presetA, presetB, strategy, senders.input, perSender.input, cover.input]) {
+      control.disabled = value;
+    }
+    threshold.input.disabled = value || config.strategy === 'immediate';
   }
 
   function render(r: TrafficResult): void {
     clear(out);
+    if (r.delivered.length === 0) {
+      const summary = el('div', { class: 'card' }, [
+        el('h3', { text: 'No packets delivered' }),
+        kv([
+          ['Delivered', `0 of ${r.injected} packets`],
+          ['Still held in a pool', String(r.stranded)],
+        ]),
+        verdict('info', ['No delivered packet was available for an entropy calculation.']),
+      ]);
+      if (r.stranded > 0) {
+        summary.append(el('p', { text: 'This run ended with packets still in pools. The model keeps a partial pool closed until it reaches the threshold.' }));
+      }
+      if (!r.cryptoAllGreen) {
+        summary.append(verdict('fail', ['At least one packet check failed.']));
+      }
+      out.append(summary);
+      return;
+    }
+
     const ceiling = Math.log2(r.config.senders);
-    const traced = r.fullyTraced === r.delivered.length && r.delivered.length > 0;
+    const traced = r.fullyTraced === r.delivered.length;
 
     // --- the meter -------------------------------------------------------
     const meterCard = el('div', { class: 'card reveal' });
@@ -142,7 +179,7 @@ export function renderTiming(root: HTMLElement): void {
       kv([
         ['Mean entropy H', `${r.meanEntropyBits.toFixed(3)} bits (ceiling for ${r.config.senders} sender${r.config.senders === 1 ? '' : 's'}: ${ceiling.toFixed(3)})`],
         ['Effective anonymity set 2^H', `${r.effectiveSetSize.toFixed(2)} of ${r.config.senders}`],
-        ['Worst packet', `${r.minEntropyBits.toFixed(3)} bits`],
+        ['Lowest entropy among deliveries', `${r.minEntropyBits.toFixed(3)} bits`],
         ['Delivered', `${r.delivered.length} of ${r.injected} packets`],
         ['Still held in a pool', String(r.stranded)],
       ])
@@ -150,26 +187,21 @@ export function renderTiming(root: HTMLElement): void {
     meterCard.append(
       el('p', {}, [
         r.cryptoAllGreen
-          ? pill('ok', 'ALL CRYPTOGRAPHIC CHECKS PASSED')
+          ? pill('ok', 'ALL PERFORMED PACKET CHECKS PASSED')
           : pill('bad', 'A CRYPTOGRAPHIC CHECK FAILED'),
         ' ',
-        traced ? pill('bad', 'EVERY PACKET TRACED') : pill('ok', `${r.delivered.length - r.fullyTraced} PACKETS AMBIGUOUS`),
+        traced ? pill('bad', 'EVERY DELIVERED PACKET TRACED') : pill('ok', `${r.delivered.length - r.fullyTraced} PACKETS AMBIGUOUS`),
       ])
     );
 
-    // The tone tracks system integrity, not the return value: an all-green
-    // run that an observer traced end to end is an ALARM, not a success.
     meterCard.append(
       traced
         ? verdict('alarm', [
-            el('strong', { text: 'Every packet was traced end to end. ' }),
-            'Not one cryptographic check failed. The header was unlinkable at every hop, the payload was unmarkable, the MACs all verified — and the observer still knows exactly who sent what, because ',
-            r.config.senders === 1
-              ? 'there was only one sender to choose from.'
-              : 'each mix released each packet in the order it arrived, so the observer only had to count.',
+            el('strong', { text: 'Every delivered packet was traced end to end in this model. ' }),
+            'For each delivery the model assigns all sender probability to one person.',
           ])
-        : verdict('pass', [
-            `An observer cannot narrow a delivered packet below ${r.effectiveSetSize.toFixed(2)} candidate senders on average. The cryptography did not change; the traffic did.`,
+        : verdict('info', [
+            `The geometric mean effective size is ${r.effectiveSetSize.toFixed(2)}. This is the size of a uniform sender distribution with the displayed mean entropy. The table reports uncertainty for individual deliveries.`,
           ])
     );
     out.append(meterCard);
@@ -184,7 +216,7 @@ export function renderTiming(root: HTMLElement): void {
       })
     );
     const head = el('tr');
-    for (const h of ['Packet', 'Actually sent by', 'Route', 'H (bits)', 'Candidates', 'Traced?']) {
+    for (const h of ['Packet', 'Actually sent by', 'Route', 'H (bits)', 'Effective size (2^H)', 'Traced?']) {
       head.append(el('th', { scope: 'col', text: h }));
     }
     table.append(el('thead', {}, [head]));
@@ -207,28 +239,21 @@ export function renderTiming(root: HTMLElement): void {
     if (r.delivered.length > 14) {
       traceCard.append(el('p', { class: 'status-line', text: `Showing the first 14 of ${r.delivered.length} delivered packets.` }));
     }
-    if (r.delivered.length === 0) {
-      traceCard.append(
-        verdict('alarm', [
-          'Nothing was delivered at all. A threshold mix does not flush a partial pool, and there was never enough traffic to fill one. That is a real cost of the strategy, not a bug — raise the number of senders, or add cover traffic to fill the pools.',
-        ])
-      );
-    }
     out.append(traceCard);
 
     out.append(
       disclosure('How the entropy is computed, and what it does not model', [
         el('p', {
-          text: 'The adversary is a global passive observer: it sees every packet on every link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it knows each mix’s flushing rule. It holds no mix private key, so — because Sphinx works — it cannot link a mix’s input bytes to its output bytes. Timing and counting are all it has.',
+          text: 'The adversary is a global passive observer: it sees every packet on every link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it knows each mix’s flushing rule. The model gives the observer no mix private keys and assumes the packet bytes supply no links. This assumption isolates timing and counts.',
         }),
         el('p', {
-          text: 'A threshold mix holding t packets releases them in a uniformly random order, so every output has the same posterior: the uniform mixture of those t inputs’ own distributions. That propagates forward in closed form, so H = −Σ p log₂ p is computed exactly rather than sampled. This is the Serjantov–Danezis / Díaz et al. entropy measure (PET 2002).',
+          text: 'A threshold mix in this model releases its t inputs in uniformly random order. Each output takes the average of the inputs’ sender distributions. H = −Σ p log₂ p measures uncertainty over those probabilities. See Serjantov and Danezis (PET 2002), Definition 2. The effective size 2^H can be fractional even when the number of possible senders is an integer.',
         }),
         el('p', {
-          text: 'What it does NOT model, because pretending otherwise would be the dishonesty this lab is about: long-term intersection and statistical disclosure attacks across many rounds, active attacks such as n−1 flooding, fingerprinting outside the mixnet, and any adversary able to inject or delay. This is a single-round LOWER bound on what a passive observer learns — a real adversary learns at least this much.',
+          text: 'What it does NOT model, because pretending otherwise would be the dishonesty this lab is about: long-term intersection and statistical disclosure attacks across many rounds, active attacks such as n−1 flooding, fingerprinting outside the mixnet, and any adversary able to inject or delay. The result is conditional on this model’s observation and scheduling assumptions.',
         }),
         el('p', {
-          text: 'Cover traffic in this model does one measurable thing: it fills pools that would otherwise strand real packets, so more of them are delivered and delivered with a full anonymity set. It does not raise the entropy of a packet that was already delivered. Its other job — defeating long-term intersection attacks by making a sender’s output rate independent of whether it has anything to say — needs the many-round model this single round cannot show.',
+          text: 'Cover packets can change which pools fill and which sender distributions are mixed. This model reports the delivered sample and its entropy. It does not measure long-term protection from cover traffic.',
         }),
       ])
     );

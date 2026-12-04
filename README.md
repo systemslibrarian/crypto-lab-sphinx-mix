@@ -186,9 +186,8 @@ The threat model, and the places this construction has historically been got wro
 
 **The adversary exhibit 6 models.** A global passive observer: it sees every packet on every
 link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it
-knows each mix's flushing rule. It holds no mix private key, so — because Sphinx works — it
-cannot link a mix's input bytes to its output bytes. Timing and counting are all it has, and
-they are usually enough.
+knows each mix's flushing rule. The model gives the observer no mix private keys and assumes
+packet contents supply no links. This isolates timing and counts.
 
 **Payload tagging is a subtle correlation channel with a long history in mix design.** It is
 the reason the payload gets a wide-block permutation rather than a stream cipher, and it is
@@ -242,19 +241,17 @@ epoch are discarded along with the key that could have derived them. This lab do
 epochs, and says so in-page.
 
 **A threshold mix does not flush a partial pool.** Raise the threshold above the traffic and
-real packets sit in pools indefinitely. Exhibit 6 reports the stranded count rather than
-quietly draining the pools to make the delivery figures look better; that trade is the actual
-cost of the strategy.
+real packets sit in pools indefinitely. Exhibit 6 reports the stranded count. It calculates sender entropy only for packets that
+were delivered. The effective size 2^H describes a uniform distribution with the same
+entropy as the modeled sender distribution, and can differ from the number of possible senders.
 
 **What exhibit 6's entropy figure does not model,** stated because pretending otherwise would be
 the exact dishonesty this lab is about: long-term intersection and statistical disclosure attacks
 across many rounds; active attacks such as n−1 flooding, where an adversary fills a pool with its
 own packets so the one real packet is the only unknown; fingerprinting outside the mixnet; and any
-adversary able to inject or delay. It is a **single-round lower bound** on what a passive observer
-learns. A real adversary learns at least this much. Cover traffic's measurable effect in this model
-is on delivery and latency rather than on the entropy of an already-delivered packet; its other
-job — defeating long-term intersection attacks by making a sender's output rate independent of
-whether it has anything to say — needs a multi-round model this one cannot show.
+adversary able to inject or delay. The results depend on the model's observation and scheduling
+assumptions. Cover traffic can change which pools fill and which sender distributions are mixed.
+This exhibit reports the delivered sample and its entropy. Long-term effects need a separate model.
 
 **Diffusion is not unlinkability.** Coincidentally matching bytes are normal, and Hamming distance and marginal histograms help catch gross regressions. They do not measure adversarial linking advantage. A fixed public XOR mask can produce half-bit changes and uniform marginals while being perfectly invertible; the regression suite includes this counterexample. Computational unlinkability needs a construction-specific model and proof, not a histogram threshold.
 
