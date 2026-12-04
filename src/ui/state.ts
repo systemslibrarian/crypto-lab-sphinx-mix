@@ -9,7 +9,7 @@ import { createNetwork, type MixNetwork } from '../sphinx/network';
 
 export const network: MixNetwork = createNetwork();
 
-/** Reset every mix's replay memory. Used by the acts that re-send packets. */
+/** Reset every mix's replay memory when the learner explicitly clears it. */
 export function forgetSeenTags(): void {
   for (const m of network.mixes) m.seen = new Set<string>();
 }

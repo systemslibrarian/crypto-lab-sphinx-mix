@@ -751,6 +751,23 @@ test('research boundary is visible in the rendered lesson',async({page})=>{
  await page.locator('#tab-peel').click(); await page.locator('#peel-step').click(); await expect(page.locator('#peel-out')).toContainText('diffusion/format diagnostics only'); await expect(page.locator('#peel-out')).toContainText('forward-only'); await expect(page.locator('#peel-out')).not.toContainText('the claim it supports');
 });
 
+test('a fresh Peel sample preserves the tags recorded in Replay', async ({ page }) => {
+  await boot(page);
+  await openAct(page, /^Replay$/, '#panel-replay');
+  await page.locator('#replay-send').click();
+  await expect(page.locator('#replay-seen')).toContainText('remembering 1 shared-secret tag');
+
+  await openAct(page, /^Peel$/, '#panel-peel');
+  await page.locator('#peel-new').click();
+  await page.locator('#peel-step').click();
+
+  await openAct(page, /^Replay$/, '#panel-replay');
+  await page.locator('#replay-new').click();
+  await expect(page.locator('#replay-seen')).toContainText('remembering 1 shared-secret tag');
+  await page.locator('#replay-send').click();
+  await expect(page.locator('#replay-seen')).toContainText('remembering 2 shared-secret tags');
+});
+
 test('the exit recognises its role and the length panel identifies what a rebuild changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   // `boot`, not a bare goto: it emulates the reduced-motion preference, which

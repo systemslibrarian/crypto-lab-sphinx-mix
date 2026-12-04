@@ -8,7 +8,7 @@
  * flaky (two pseudorandom 176-byte strings coincide at ~0.69 positions).
  */
 import { button, clear, disclosure, el, hexDump, histogram, kv, liveRegion, verdict } from './dom';
-import { network, forgetSeenTags } from './state';
+import { network } from './state';
 import { pathOf, directory } from '../sphinx/network';
 import { processPacket, type MixResult } from '../sphinx/mix';
 import { clonePacket, createPacket, type SphinxPacket } from '../sphinx/packet';
@@ -51,7 +51,6 @@ export function renderPeel(root: HTMLElement): void {
   const stepBtn = controls.querySelector<HTMLButtonElement>('#peel-step')!;
 
   function reset(): void {
-    forgetSeenTags();
     const built = createPacket(
       pathOf(network, PATH),
       new TextEncoder().encode('meet at the docks'),
