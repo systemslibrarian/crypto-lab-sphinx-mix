@@ -505,6 +505,8 @@ test.describe('the page tells the truth', () => {
     await boot(page);
     await page.locator('summary', { hasText: /parameters this lab runs at/ }).click();
     const params = await page.locator('details', { hasText: /parameters this lab runs at/ }).innerText();
+    expect(params).toContain('RFC 8439 ChaCha20 uses a 32-byte key');
+    expect(params).toContain('The original ChaCha design also specified 16-byte keys');
     const kappa = intFrom(params, /κ = (\d+) bytes/);
     const r = intFrom(params, /r = (\d+) \(maximum path length\)/);
     const header = intFrom(params, /Header = (\d+) bytes/);

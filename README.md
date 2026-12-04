@@ -33,6 +33,9 @@ no RFC or external packet test vector for this lab’s teaching profile. It is n
 **Nym**, **Katzenpost** and the **Loopix** design, all of which specify their own
 instantiation of the same construction.
 
+The lab uses a 32-byte (256-bit) key for IETF ChaCha20. The original ChaCha design also
+specified 16-byte keys. See [RFC 8439 §2.3](https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3).
+
 **Why ristretto255, and why not X25519.** Sphinx does not perform one Diffie–Hellman; it
 performs a chain, built by re-blinding the same group element at each hop:
 

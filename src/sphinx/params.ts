@@ -19,14 +19,12 @@
  * 2*kappa bytes off the front, so the block neither grows nor shrinks and the
  * tail is indistinguishable from the routing instructions it replaces.
  *
- * TWO DELIBERATE, DOCUMENTED DEVIATIONS FROM THE PAPER'S LETTER, neither of
- * which changes the construction:
+ * TEACHING PROFILE CHOICES:
  *
- *  1. The paper writes every derived key as kappa bits. We derive full-width
- *     32-byte keys for ChaCha20, HMAC-SHA256 and LIONESS and truncate only the
- *     header MAC to kappa. A 16-byte ChaCha20 key does not exist, so the
- *     literal reading is not implementable. This teaching profile truncates
- *     the header MAC to 128 bits. Lightning BOLT #4 uses a 32-byte HMAC.
+ *  1. Derive 32-byte keys for ChaCha20, HMAC-SHA256 and LIONESS. The IETF
+ *     ChaCha20 variant requires a 32-byte key (RFC 8439 §2.3). The original
+ *     ChaCha design also specified 16-byte keys. The header MAC is truncated
+ *     to kappa, or 128 bits. Lightning BOLT #4 uses a 32-byte HMAC.
  *
  *  2. The paper's final routing block is (Delta || I || pad), where Delta is a
  *     variable-length destination encoding. This lab has one recipient, so

@@ -185,7 +185,7 @@ function parameters(): HTMLElement {
     }),
     el('p', {
       text:
-        'Two documented departures from the paper’s letter, neither of which changes the construction: derived keys are full-width 32 bytes for ChaCha20, HMAC and LIONESS (a 16-byte ChaCha20 key does not exist), with only the header MAC truncated to κ; and the final routing block carries a fixed κ-byte END marker instead of the paper’s variable-length destination encoding, because this lab has one recipient.',
+        'This teaching profile derives 32-byte keys for ChaCha20, HMAC and LIONESS and truncates the header MAC to κ. RFC 8439 ChaCha20 uses a 32-byte key. The original ChaCha design also specified 16-byte keys. The final routing block uses a fixed κ-byte END marker because the lab has one recipient.',
     }),
   ]);
 }
