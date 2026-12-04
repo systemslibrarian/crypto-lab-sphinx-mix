@@ -20,7 +20,7 @@ export function renderLength(root: HTMLElement): void {
     el('h2', { text: 'Fixed length' }),
     el('p', {
       text:
-        'If a packet got shorter at every hop, a mix could read its own position off the length and the last mix would know it was last. Sphinx sizes every header for the maximum path length and fills the unused space with keystream the sender generated in advance. A three-hop packet and a five-hop packet have the same byte count. Rebuilding samples fresh packet randomness and keeps the relay keys for this page session.',
+        'A shrinking packet could reveal its route position through its length. The classroom format keeps the header sized for the maximum path length. A three-hop packet and a five-hop packet have the same byte count. The exit identifies its role from the END instruction. Rebuilding samples fresh packet randomness and keeps the relay keys for this page session.',
     })
   );
 
@@ -42,7 +42,7 @@ export function renderLength(root: HTMLElement): void {
     el('p', {
       class: 'status-line',
       id: 'len-hops-help',
-      text: `The header is sized for r = ${MAX_HOPS}, the maximum this lab's parameters allow. Ask for six and the sender refuses with PATH_TOO_LONG rather than silently truncating, because a truncated path would leak the real length.`,
+      text: `This control offers paths from 1 to ${MAX_HOPS} hops. The sender's header builder rejects a longer path with PATH_TOO_LONG because the chosen header size cannot hold its routing instructions.`,
     })
   );
 
@@ -80,7 +80,7 @@ export function renderLength(root: HTMLElement): void {
     card.append(
       el('h3', { text: 'Inside the innermost routing block' }),
       el('p', {
-        text: `The last mix on the path receives a full ${BETA_LEN}-byte block. Only the first ${2 * KAPPA} bytes of it are real — the END marker and the packet identifier. The rest is padding and filler. In original Sphinx, which is what this act builds, the padding is all zeros, so this last mix can see where the zeros stop and work out how many hops the packet took (Kuhn, Beck and Strufe 2019, arXiv:1910.13772). Filling the padding with random bytes closes that leak; act 7 runs both.`,
+        text: `The last mix receives a full ${BETA_LEN}-byte encrypted routing block. After removing its layer, the first ${2 * KAPPA} bytes give the END marker and delivery identifier. The rest is padding and filler. This teaching profile uses the original paper's zero-padding rule in this panel. Later research showed that the zero-padding boundary can reveal the route length to the exit (Kuhn, Beck and Strufe 2019, arXiv:1910.13772). The padding comparison uses random padding to remove that particular signal.`,
       })
     );
 

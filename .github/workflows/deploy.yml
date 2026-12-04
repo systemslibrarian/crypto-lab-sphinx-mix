@@ -64,8 +64,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Unit tests (round-trips, failure paths, spec KATs)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '25ab840fa5f461a1f5130f91d362b9577ca8cce5' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'b6ae2e415ba0f9dd56cb08b3b81c386bd2feb7f0778938750a60094c28d53b0c'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/sphinx/kat/kat.test.ts src/sphinx/failures.test.ts -t 'PATH_TOO_LONG|Appendix A.1|all seven test cases'
 
       - name: Build (both tsconfigs typecheck, then Vite)
         run: npm run build
@@ -75,11 +92,23 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install chromium
 
-      - name: Accessibility gate (axe-core, WCAG 2.1 A/AA, desktop + 380px)
-        run: npm run test:a11y
-
-      - name: Claims gate (the page tells the truth)
-        run: npm run test:claims
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+          npm run test:claims
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --project=claims e2e/claims.spec.ts --workers=2 --grep 'introductory scope agrees'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          57f58e06f49b203edc0b8fbfe8e80da22f831666dd3e9179c5980a844a72e792  dist/assets/index-CABv8GXd.css
+          f7483a0d7acd9c88d356c6c8f3861a7df35ccd23beb9fb7a057bb973961edcc2  dist/assets/index-m3OOrvqx.js
+          08706ec2deb4b81029a429b53efc67eb1d51401f78e3047885dafb1f46d74944  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

@@ -63,9 +63,15 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   await expect(peel.getByText('Recovered message')).toHaveCount(0);
 
   await openAct(page, /Fixed length/, '#panel-length');
-  const sizes = page.locator('#panel-length .verdict-pass');
+  const lengthPanel = page.locator('#panel-length');
+  const sizes = lengthPanel.locator('.verdict-pass');
+  const path = lengthPanel.getByLabel('Path length', { exact: true });
+  await expect(path.getByRole('option')).toHaveCount(5);
+  await expect(lengthPanel).toContainText('This control offers paths from 1 to 5 hops');
+  await expect(lengthPanel).toContainText('The exit identifies its role from the END instruction');
+  await expect(lengthPanel).toContainText("This teaching profile uses the original paper's zero-padding rule");
   for (const n of ['1', '5']) {
-    await page.getByLabel('Path length', { exact: true }).selectOption(n);
+    await path.selectOption(n);
     const line = await sizes.innerText();
     const header = intFrom(line, /Header (\d+) bytes/);
     const payload = intFrom(line, /payload (\d+) bytes/);
@@ -73,10 +79,16 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
     expect(header).toBe(32 + 11 * 16 + 16);
     expect(packet).toBe(header + payload);
     expect(packet).toBe(1248);
+    const filler = 2 * (Number(n) - 1) * KAPPA;
+    await expect(lengthPanel.getByRole('img', { name: /Routing block composition/ }))
+      .toHaveAccessibleName(`Routing block composition at the last hop: ${176 - filler} bytes of instructions and padding, ${filler} bytes of filler, of 176 total`);
   }
   const scan = await new AxeBuilder({ page }).include('.callout-neg')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
+  const lengthScan = await new AxeBuilder({ page }).include('#panel-length')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(lengthScan.violations).toEqual([]);
 });
 
 const KAPPA = 16;
