@@ -64,25 +64,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" = '6d718432f8060e34c8fae988df0d07c1c8c1f01a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '0edde2659308941360c40bcefd30e2eb6475773c7b2d9b8b326fc938140113a2'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/sphinx/roundtrip.test.ts src/sphinx/kat/kat.test.ts
+      - name: Unit tests (round-trips, failure paths, spec KATs)
+        run: npm test
 
       - name: Build (both tsconfigs typecheck, then Vite)
         run: npm run build
@@ -93,25 +76,10 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA, desktop + 380px)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
 
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:claims
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:claims -- --grep 'introductory scope|parameters panel and the length|builder distinguishes|header size does not change' --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          6c86b06204ff3a5d02e3b417f82e3e1c7f58eab7efe9ec34375632e90d85cb0b  dist/assets/index-BJxd8GlP.js
-          57f58e06f49b203edc0b8fbfe8e80da22f831666dd3e9179c5980a844a72e792  dist/assets/index-CABv8GXd.css
-          c5ceab477d3775563f6f3000a64d0963ae4fa06cec00714f77032a2a43a1a282  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Claims gate (the page tells the truth)
+        run: npm run test:claims
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
