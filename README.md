@@ -47,16 +47,15 @@ alpha_2 = alpha_1^{b_1}  s_2 = y_2^{x b_0 b_1}
 
 Each mix recomputes its own `s_i = alpha_i^{x_i}`; the sender predicts all of them from `x`
 alone. That only works if exponents compose as plain integers modulo the group order.
-**RFC 7748's X25519 clamps its scalar before every multiplication** — clearing the three
-low bits, clearing bit 255, setting bit 254 — so `X25519(b, X25519(a, G))` is *not*
-`X25519(b·a, G)`: the second clamp lands on `b` itself, not on the product, and the product
-of two clamped scalars is not clamped. Iterated blinding therefore does not compose, and a
-Sphinx built on the clamped API silently derives a different secret at the mix than the
-sender predicted. Curve25519's cofactor of 8 adds a second problem: small-order elements
-become a live degeneracy the format has to handle rather than a case that cannot arise.
-ristretto255 removes both — prime order, no cofactor, canonical validated encodings, and
-scalar multiplication that is just scalar multiplication. The in-page **parameters**
-disclosure carries this same derivation for readers who never open the README.
+[RFC 7748 §5](https://www.rfc-editor.org/rfc/rfc7748.html#section-5) defines X25519 to clamp
+each 32-byte scalar input. Two successive calls still perform group multiplication
+with the product of their decoded scalars. Feeding an encoded product into a single
+X25519 call applies the decoder again and generally changes the scalar, so the
+clamped API cannot substitute for the unrestricted scalar multiplication used by
+the sender to predict the routing secrets. [RFC 9496 §§3 and 4](https://www.rfc-editor.org/rfc/rfc9496.html#section-3)
+exposes ristretto255 as a prime-order group with canonical encodings, abstracting
+over Curve25519's cofactor of 8. The in-page **parameters** disclosure describes
+the same boundary.
 
 **Why LIONESS and not a stream cipher over the payload.** Under a stream cipher a payload is
 malleable bit for bit: flip bit 37 of the ciphertext and bit 37 of the plaintext flips,
@@ -159,8 +158,8 @@ depends on the traffic model, the mixing strategy, and the adversary’s observa
   A single-user deployment is fully traceable however correct the cryptography is.
 * **You need end-to-end authenticity from the format.** Sphinx deliberately does not provide
   it — see *What Can Go Wrong*.
-* **You want to build it from `X25519`.** The clamped API does not compose under iterated
-  blinding. Use a prime-order group.
+* **You want to build it from `X25519`.** The sender needs multiplication by an arbitrary
+  product of blinding scalars. An X25519 call clamps the encoded scalar input.
 * **You want to copy this code.** This is a teaching implementation: not constant-time, no
   key rotation, no directory, no epochs.
 

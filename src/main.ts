@@ -181,7 +181,7 @@ function parameters(): HTMLElement {
     }),
     el('p', {
       text:
-        'The group is ristretto255 (RFC 9496), not X25519, and that is a correctness requirement rather than a preference. Sphinx does not do one Diffie-Hellman; it does a chain, built by re-blinding the same group element at each hop, and that only works if exponents compose as plain integers modulo the group order. RFC 7748’s X25519 clamps its scalar before every multiplication — clearing the three low bits, clearing bit 255, setting bit 254 — so X25519(b, X25519(a, G)) is not X25519(b·a, G): the second clamp lands on b itself, not on the product, and the product of two clamped scalars is not clamped. Iterated blinding therefore does not compose, and a Sphinx built on the clamped API silently derives a different secret at the mix than the sender predicted. Curve25519’s cofactor of 8 adds a second problem: small-order elements are a live degeneracy the format would have to handle. ristretto255 removes both — prime order, no cofactor, canonical validated encodings, and scalar multiplication that is just scalar multiplication.',
+        'The sender predicts the routing secrets by multiplying blinding scalars modulo the group order. Successive X25519 calls still compose as group operations using their decoded scalars. RFC 7748 §5 clamps each 32-byte scalar input, so a single X25519 call clamps the encoded product again and generally uses a different scalar. This lab uses ristretto255 (RFC 9496) for ordinary scalar multiplication in a prime-order group with canonical encodings.',
     }),
     el('p', {
       text:

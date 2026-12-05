@@ -15,21 +15,13 @@
  * That requires the exponents to compose as plain integers modulo the group
  * order: b_1 * b_0 * x has to mean what it says.
  *
- * RFC 7748's X25519 breaks exactly that. It CLAMPS its scalar -- clears the
- * three low bits, clears bit 255, sets bit 254 -- before every scalar
- * multiplication. So X25519(b, X25519(a, G)) is not X25519(clamp(b)*clamp(a),
- * G): the second clamp is applied to `b` itself, not to the product, and the
- * product of two clamped scalars is not clamped. Iterated blinding therefore
- * does not compose, and a Sphinx built on the clamped API silently derives a
- * different secret at the mix than the sender predicted. On top of that,
- * Curve25519 has cofactor 8, so a small-order alpha is a live degeneracy the
- * format has to handle rather than a case that cannot arise.
+ * RFC 7748 §5 clamps each X25519 scalar input. Successive calls multiply by
+ * the product of the decoded scalars. A single call on an encoded product
+ * would decode it again and generally change it, so it cannot substitute
+ * for the sender's ordinary arbitrary-scalar multiplication.
  *
- * ristretto255 removes both problems by construction: it is a prime-order
- * group (no cofactor, no small-order elements, no torsion), its encoding is
- * canonical and validated on decode, and its scalar multiplication is honest
- * scalar multiplication with no clamping. The blinding chain is then just
- * arithmetic in Z_ell.
+ * RFC 9496 gives the lab a prime-order group with canonical encodings and
+ * ordinary scalar multiplication. The blinding chain uses arithmetic in Z_ell.
  *
  * This module is the only place that touches the curve library.
  */
