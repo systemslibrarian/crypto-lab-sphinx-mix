@@ -840,3 +840,32 @@ test('timing results retire on edit and empty delivery has no entropy verdict', 
   await expect(result).toContainText('2 of 2 packets');
   await expect(result.locator('thead')).toContainText('Effective size (2^H)');
 });
+
+test('timing evidence separates simulator labels from modeled uncertainty and missing deliveries', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  await openAct(page, /Timing correlation/, '#panel-timing');
+  const panel = page.locator('#panel-timing');
+  const out = panel.locator('#tc-out');
+  await expect(out.getByRole('columnheader', { name: 'True sender (simulation)' })).toBeVisible();
+  await expect(out.locator('caption')).toContainText('simulator annotation');
+  await expect(out.locator('caption')).toContainText('summarize the modeled observer’s uncertainty');
+  const packets = Number(await panel.getByLabel('Real messages each').inputValue());
+  expect(packets).toBe(2);
+  await expect(out.locator('tbody tr')).toHaveCount(packets);
+  for (const row of await out.locator('tbody tr').all()) {
+    const cells = await row.getByRole('cell').allTextContents();
+    expect(Number(cells[2])).toBe(0);
+    expect(Number(cells[3])).toBe(1);
+  }
+  const axe = await new AxeBuilder({ page }).include('#tc-out')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await panel.getByLabel('Mix strategy').selectOption('pool');
+  await expect(out.locator('table')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Run the network' }).click();
+  await expect(out.getByRole('heading', { name: 'No packets delivered' })).toBeVisible();
+  await expect(out).toContainText('0 of 2 packets');
+  await expect(out.locator('.meter')).toHaveCount(0);
+});

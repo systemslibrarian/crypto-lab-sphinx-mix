@@ -201,22 +201,22 @@ export function renderTiming(root: HTMLElement): void {
             'For each delivery the model assigns all sender probability to one person.',
           ])
         : verdict('info', [
-            `The geometric mean effective size is ${r.effectiveSetSize.toFixed(2)}. This is the size of a uniform sender distribution with the displayed mean entropy. The table reports uncertainty for individual deliveries.`,
+            `The geometric mean effective size is ${r.effectiveSetSize.toFixed(2)}. It is the number of equally likely senders that would give the displayed mean entropy. The table reports uncertainty for individual deliveries.`,
           ])
     );
     out.append(meterCard);
 
     // --- what the observer wrote down ------------------------------------
     const traceCard = el('div', { class: 'card' });
-    traceCard.append(el('h3', { text: 'The observer’s notebook' }));
+    traceCard.append(el('h3', { text: 'Simulated deliveries' }));
     const table = el('table');
     table.append(
       el('caption', {
-        text: 'One row per delivered packet, with the observer’s posterior over senders. It holds no keys and decrypted nothing.',
+        text: 'The true sender is a simulator annotation. H and effective size summarize the modeled observer’s uncertainty about each delivery.',
       })
     );
     const head = el('tr');
-    for (const h of ['Packet', 'Actually sent by', 'Route', 'H (bits)', 'Effective size (2^H)', 'Traced?']) {
+    for (const h of ['Packet', 'True sender (simulation)', 'Route', 'H (bits)', 'Effective size (2^H)', 'Traced?']) {
       head.append(el('th', { scope: 'col', text: h }));
     }
     table.append(el('thead', {}, [head]));
@@ -234,7 +234,7 @@ export function renderTiming(root: HTMLElement): void {
     });
     table.append(body);
     traceCard.append(
-      el('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Delivered packets and the observer’s certainty' }, [table])
+      el('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Simulated deliveries and modeled sender uncertainty' }, [table])
     );
     if (r.delivered.length > 14) {
       traceCard.append(el('p', { class: 'status-line', text: `Showing the first 14 of ${r.delivered.length} delivered packets.` }));

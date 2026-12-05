@@ -61,7 +61,7 @@ export interface TrafficConfig {
 
 export const DEFAULT_TRAFFIC: TrafficConfig = {
   senders: 1,
-  packetsPerSender: 3,
+  packetsPerSender: 2,
   coverPerReal: 0,
   strategy: 'immediate',
   poolThreshold: 4,

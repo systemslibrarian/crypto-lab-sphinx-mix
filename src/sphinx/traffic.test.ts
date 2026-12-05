@@ -107,7 +107,7 @@ describe('mixing is what produces anonymity', () => {
     }
   });
 
-  it('a bigger pool never lowers the mean entropy for the same traffic', async () => {
+  it('a bigger pool raises or preserves mean entropy in the fixed comparison', async () => {
     const net = createNetwork();
     const small = await runTraffic(
       cfg({ senders: 6, packetsPerSender: 6, strategy: 'pool', poolThreshold: 2 }),

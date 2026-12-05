@@ -125,8 +125,9 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    comparison table puts the two outcomes against an untouched control.
 6. **Timing correlation** — Run the whole mixnet. Start with one sender and immediate
    forwarding: every check passes and an observer holding no keys traces every packet from end
-   to end. Add senders, add cover traffic, switch to a pool mix, and watch the anonymity-set
-   entropy meter climb toward its ceiling of log₂(senders).
+   to end. Change the sender count, cover traffic and pool threshold. Compare delivered and held
+   packets before comparing entropy, which is bounded by log₂(senders) for each delivery.
+   The table labels true senders using simulator data and summarizes the modeled observer’s uncertainty.
 
 7. **Path length leak** — What the last mix can count. In the original design the unused tail
    of the innermost routing block is zero padding; the exit decrypts its block, counts the run
@@ -320,7 +321,7 @@ npm run test:claims  # the page-tells-the-truth suite
 
 ## Build & Verify
 
-**70 unit tests across 7 files, all passing**, plus **14 claims tests** and **2 accessibility
+**70 unit tests across 7 files, all passing**, plus **15 claims tests** and **2 accessibility
 tests** driving the production build in Chromium.
 
 | Suite | File | Covers |
@@ -331,8 +332,8 @@ tests** driving the production build in Chromium.
 | Diffusion/format diagnostics (not an unlinkability proof) | `src/sphinx/unlinkability.test.ts` | Hamming distance within 6σ of `8n/2` for header, group element and payload; a χ² test on the output byte distribution; coincidental byte matches asserted as *expected*, not as a defect |
 | LIONESS | `src/sphinx/lioness.test.ts` | permutation in both directions; one flipped bit randomising the whole 1024-byte block, at five positions; the stream-cipher contrast measured at exactly one bit |
 | Tagging | `src/sphinx/tagging.test.ts` | header flip caught at the next hop; payload flip caught by nobody and arriving destroyed; `γ` recomputed identically after a payload flip, which is the asymmetry made measurable |
-| Traffic | `src/sphinx/traffic.test.ts` | the entropy arithmetic; NEG-1 as an executable fixture; the log₂(senders) ceiling; a bigger pool never lowering entropy; cover traffic filling pools that would otherwise strand packets |
-| Claims | `e2e/claims.spec.ts` (14 tests) | NEG-1 against the live page; the Hamming distance re-derived *in the test* from the two hex dumps on screen; the filler length re-derived from the paper's formula; parts-sum-to-whole on header/payload/packet and instructions/filler; every failure path named on screen; retirement and no-op guards; the `[hidden]` cascade probe |
+| Traffic | `src/sphinx/traffic.test.ts` | the entropy arithmetic; NEG-1 as an executable fixture; the log₂(senders) ceiling; a larger pool raising entropy in the fixed comparison; cover traffic filling a partial pool in one example |
+| Claims | `e2e/claims.spec.ts` (15 tests) | NEG-1 against the live page; the Hamming distance re-derived *in the test* from the two hex dumps on screen; the filler length re-derived from the paper's formula; parts-sum-to-whole on header/payload/packet and instructions/filler; every failure path named on screen; retirement and no-op guards; the `[hidden]` cascade probe |
 | Accessibility | `e2e/a11y.spec.ts` (2 tests) | WCAG 2.1 A/AA, zero violations and zero unexplained `incomplete` results, over ~40 driven states at 1280px and 380px |
 
 The lab’s local Sphinx profile uses primitive known-answer tests and complete-packet round trips.
