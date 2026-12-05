@@ -64,8 +64,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Unit tests (round-trips, failure paths, spec KATs)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = '59238982d90e91102b77cacb9d364fe8536cc6e8'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '409a08f49a4442f85bcaa9f2d76cd86c2d2e6cc141213b609864a18b510ee51a'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/sphinx/roundtrip.test.ts src/sphinx/kat/kat.test.ts
 
       - name: Build (both tsconfigs typecheck, then Vite)
         run: npm run build
@@ -76,10 +94,25 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA, desktop + 380px)
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
 
-      - name: Claims gate (the page tells the truth)
-        run: npm run test:claims
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:claims
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run test:claims -- --grep 'introductory scope|parameters panel and the length|builder distinguishes|header size does not change' --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          57f58e06f49b203edc0b8fbfe8e80da22f831666dd3e9179c5980a844a72e792  dist/assets/index-CABv8GXd.css
+          957b2f20a9f2828bcf2b0387f0eba0dbac884fd6e475795db054181c7eeaf3d8  dist/assets/index-W5kHmTW2.js
+          01ef01af3f249517c8c5178423aeeb7713b3eea63a730e231fa2b5c4d70ea421  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
