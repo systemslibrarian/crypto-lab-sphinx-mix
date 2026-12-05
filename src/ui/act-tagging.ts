@@ -152,9 +152,8 @@ export function renderTagging(root: HTMLElement): void {
     card.append(
       verdict('info', [
         el('strong', { text: 'Anti-tagging, not integrity. ' }),
-        'LIONESS is a permutation, not an authentication code. It converts a targeted one-bit change into unpredictable corruption of all ',
-        String(PAYLOAD_LEN),
-        ' bytes, so the adversary cannot recognise its own mark. It hands nobody an authenticity verdict.',
+        'A wide-block permutation can spread a change across the payload while individual bytes still match. ',
+        'The changed-bit count measures diffusion in this sample. Tagging resistance depends on the packet construction and its adversary model, and payload authentication requires a separate check.',
       ])
     );
     return card;
@@ -193,16 +192,16 @@ export function renderTagging(root: HTMLElement): void {
     card.append(el('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Tagging outcomes compared' }, [table]));
     card.append(
       verdict('info', [
-        'Header integrity is verified hop by hop and protects the network; payload protection is anti-tagging only and leaves authenticity to the recipient\'s own layer.',
+        'Each hop verifies its header MAC. End-to-end payload authenticity belongs to a separate layer.',
       ])
     );
     card.append(
       disclosure('So how does the recipient know the payload is genuine?', [
         el('p', {
-          text: `This lab chose the paper's route: recognisable payload structure. The plaintext begins with ${KAPPA} zero bytes, and the recipient checks for them. Under a permutation, corruption survives that check with probability 2⁻¹²⁸, which makes it a reliable CORRUPTION detector.`,
+          text: `This lab chose the paper's route: recognisable payload structure. The plaintext begins with ${KAPPA} zero bytes, and the recipient checks for them. If a corrupted block is modeled as uniform, the chance of passing the zero-prefix check alone is 2⁻¹²⁸. The recipient also checks the encoded format.`,
         }),
         el('p', {
-          text: 'It is not an authenticator. It says the bytes did not arrive intact; it never says who sent them, and it gives no guarantee against anyone who can predict or influence the plaintext structure. Explicit end-to-end authenticity needs a separate authenticator the sender and recipient share — a signature or a MAC under a key no mix holds — and Sphinx deliberately leaves that to the layer above, because a mix format that demanded it would have to know something about the recipient.',
+          text: 'A failed check reports an invalid format. A passing check establishes only that the bytes fit that format. End-to-end authenticity requires a separate mechanism, such as a MAC with an end-to-end key or a signature checked against a trusted verification key.',
         }),
         el('p', {
           text: 'The alternative route, which this lab did not take, is an end-to-end MAC inside the payload. It gives a real authenticity verdict; it costs payload space, and it requires the sender and recipient to have already established a key, which a single-shot mix packet may not have.',

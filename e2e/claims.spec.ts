@@ -42,6 +42,9 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   await expect(scope.getByRole('link', { name: 'Read the 2024 Sphinx security analysis' }))
     .toHaveAttribute('href', 'https://doi.org/10.56553/popets-2024-0140');
   await expect(scope).toContainText('under Gap Diffie–Hellman');
+  const intro = page.getByRole('region', { name: 'What this is' });
+  await expect(intro).toContainText('Individual bytes can still match after a wide-block change.');
+  await expect(intro).toContainText('Passing those checks establishes format only.');
 
   await openAct(page, /Build a path/, '#panel-build');
   const build = page.locator('#panel-build');

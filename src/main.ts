@@ -74,11 +74,11 @@ function intro(): HTMLElement {
       }),
       el('p', {
         text:
-          'A mix network answers that by routing each message through several relays, called mixes, each of which peels off one layer of encryption and forwards the result. On a multi-hop route, each relay reads its own routing instruction. The exit recognises the delivery instruction. A fixed-size header and a different secret at each hop protect the route. The header MAC covers the routing block. On delivery, the 16-byte zero prefix checks the decoded payload for corruption. It does not identify the sender.',
+          'A mix network answers that by routing each message through several relays, called mixes, each of which peels off one layer of encryption and forwards the result. On a multi-hop route, each relay reads its own routing instruction. The exit recognises the delivery instruction. A fixed-size header and a different secret at each hop protect the route. The header MAC covers the routing block. On delivery, the recipient checks for the 16-byte zero prefix and valid payload format. Passing those checks establishes format only.',
       }),
       el('p', {
         text:
-          'A packet can change at every hop while traffic patterns still reveal who is talking to whom. Peel measures changes in the routing bytes. Those measurements describe diffusion and format. A computational unlinkability guarantee instead limits an observer’s ability to link packets under a specified adversary model.',
+          'A packet can change at every hop while traffic patterns still reveal who is talking to whom. Peel measures changes in the routing bytes. Those measurements describe diffusion and format. Individual bytes can still match after a wide-block change. A computational unlinkability guarantee instead limits an observer’s ability to link packets under a specified adversary model.',
       }),
     ])
   );
