@@ -152,7 +152,7 @@ function learnerCheck(): HTMLElement {
     [
       'Nothing on the path notices, and the payload arrives destroyed',
       true,
-      'Correct. No mix authenticates the payload, so it is forwarded normally through every remaining hop — and because LIONESS is a wide-block permutation, one flipped bit randomises all 1024 bytes.',
+      'Correct. No mix authenticates the payload, so it is forwarded normally through every remaining hop — and because LIONESS is a wide-block permutation, the changed output can differ throughout the 1024-byte payload. Individual bytes can still match by chance.',
     ],
     [
       'Nothing notices, and the payload arrives with that one bit flipped',

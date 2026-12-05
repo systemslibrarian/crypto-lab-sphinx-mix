@@ -191,7 +191,16 @@ test.describe('the page tells the truth', () => {
     await page.goto('.');
     const out = page.locator('#build-out');
     const next = page.locator('#build-next');
-    for (let hop = 0; hop < 3; hop++) await next.click();
+    await next.click();
+    const inner = out.locator('.card').filter({ hasText: 'the routing block for Mix C' });
+    await expect.soft(inner).toContainText('the preceding mixes append');
+    await expect.soft(inner).toContainText('The filler is appended after that XOR');
+    const innerFields = await inner.locator('.kv').innerText();
+    expect.soft(innerFields).toMatch(/Zero padding\s*80 bytes/);
+    expect.soft(innerFields).toMatch(/Filler φ₂\s*64 bytes/);
+    await next.click();
+    await next.click();
+    await expect.soft(out.locator('.kv').first()).toContainText('0 bytes (the first mix has no preceding hops)');
     await expect(out.locator('.verdict-pass')).toContainText('224 bytes');
     const sizes = out.locator('details').filter({ hasText: 'Why the routing block is' });
     await sizes.locator('summary').click();

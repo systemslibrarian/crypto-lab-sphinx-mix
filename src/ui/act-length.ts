@@ -3,7 +3,7 @@
  *
  * Add a fourth hop, add a fifth. Nothing about the packet changes size. The
  * panel shows WHY: the routing block is partly real instructions and partly
- * filler, and the filler grows by exactly as much as the instructions shrink.
+ * filler, and the filler grows by exactly as much as the zero padding shrinks.
  */
 import { button, clear, disclosure, el, hexDump, kv, liveRegion, pill, verdict } from './dom';
 import { network } from './state';

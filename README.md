@@ -112,7 +112,9 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
 3. **Fixed length** — Drive the path from one hop to five. The header, the payload and the
    whole packet are byte-identical in size at every setting. A proportional bar shows how much
    of the innermost routing block is real instructions and how much is filler, and the filler
-   grows by exactly as much as the instructions shrink.
+   grows by exactly as much as the zero padding shrinks. The exit’s END marker and
+   delivery identifier keep their sizes. The filler accounts for bytes added by the preceding
+   mixes.
 4. **Replay** — Send a packet, watch it arrive; send the same bytes again and watch the first
    mix refuse them with `REPLAY_DETECTED`. A control clears every mix's memory so you can see
    what a stateless mix would allow. The disclosure explains why the tag is over the shared

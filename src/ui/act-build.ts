@@ -9,6 +9,7 @@ import { el, button, clear, hexDump, kv, liveRegion, pill, verdict, disclosure }
 import { network } from './state';
 import { pathOf } from '../sphinx/network';
 import { createPacket, type PacketBuild } from '../sphinx/packet';
+import { tailPadLength } from '../sphinx/header';
 import { randomBytes, toHex } from '../sphinx/bytes';
 import { ALPHA_LEN, BETA_LEN, GAMMA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PAYLOAD_LEN } from '../sphinx/params';
 
@@ -136,7 +137,7 @@ export function renderBuild(root: HTMLElement): void {
       el('p', {
         text:
           hop === nu - 1
-            ? `The innermost block. It carries the END marker (so ${PATH[hop]} knows it is last) and the packet identifier, then zero padding, then the filler — pre-computed keystream standing in for hops that do not exist. All of it is XORed with ρ(h_ρ(s${sub(hop)})).`
+            ? `The innermost block. The END marker, delivery identifier and zero padding are XORed with the start of this hop’s keystream. The filler is appended after that XOR. The sender computes it to match the bytes the preceding mixes append as they forward the packet.`
             : `Wrapped around the block above: ${PATH[hop + 1]}'s routing id, the MAC γ${sub(hop + 1)} that ${PATH[hop + 1]} will check, and the first ${BETA_LEN - 2 * KAPPA} bytes of the inner block — then XORed with ρ(h_ρ(s${sub(hop)})).`,
       })
     );
@@ -149,9 +150,10 @@ export function renderBuild(root: HTMLElement): void {
         [`Shared secret s${sub(hop)}`, `${toHex(b.build.sharedSecrets[hop]!).slice(0, 32)}…`],
         [`Routing block β${sub(hop)}`, `${beta.length} bytes`],
         [`MAC γ${sub(hop)}`, `${toHex(gamma)} (${gamma.length} bytes)`],
+        ...(hop === nu - 1 ? [['Zero padding', `${tailPadLength(nu)} bytes`] as [string, string]] : []),
         [
           `Filler φ${sub(hop)}`,
-          filler.length === 0 ? '0 bytes (the innermost hop needs none of its own)' : `${filler.length} bytes`,
+          filler.length === 0 ? '0 bytes (the first mix has no preceding hops)' : `${filler.length} bytes`,
         ],
       ])
     );
