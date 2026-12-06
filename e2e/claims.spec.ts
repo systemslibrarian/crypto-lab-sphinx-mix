@@ -269,6 +269,14 @@ test.describe('the page tells the truth', () => {
       expect(fillerLegend).toBe(filler);
     }
     expect(seen.size, 'the header size must be identical at every path length').toBe(1);
+    const boundary = page.locator('#length-boundary');
+    await expect(boundary).toBeVisible();
+    await expect(boundary).toContainText('Packet size alone cannot distinguish these route lengths');
+    await expect(boundary).toContainText('when packets are sent and received');
+    await expect(boundary).toContainText('exit’s decrypted routing block');
+    const scan = await new AxeBuilder({ page }).include('#panel-length')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 
   test('the Hamming distance the Peel act prints is the distance between the two dumps it shows', async ({ page }) => {

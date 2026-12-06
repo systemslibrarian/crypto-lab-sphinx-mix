@@ -47,7 +47,7 @@ export function renderLeak(root: HTMLElement): void {
   root.append(
     el('h2', { text: 'What the last mix can count' }),
     el('p', {
-      text: `Act 3 showed that a packet is the same size at every path length. That keeps the length from anyone watching the wire. It does not keep it from the last mix. The innermost routing block is END, then the identifier, then padding, then filler — and in the original Sphinx design the padding is ${tailPadLength(1) / KAPPA} to 1 blocks of zero bytes, depending on the path. The last mix decrypts its block and the zeros are simply there to be counted.`,
+      text: `Act 3 showed that packet size alone cannot distinguish these route lengths. The fixed packet size does not conceal traffic observations such as timing. This panel considers a different source of information: the routing block the exit decrypts. The innermost routing block is END, then the identifier, then padding, then filler — and in the original Sphinx design the padding is ${tailPadLength(1) / KAPPA} to 1 blocks of zero bytes, depending on the path. The last mix decrypts its block and the zeros are simply there to be counted.`,
     }),
     el('p', {
       text: `Every packet on this panel leaves through ${EXIT_MIX}, whatever its length, so that being the exit says nothing by itself. The attack and the fix are from Kuhn, Beck and Strufe, “Breaking and (Partially) Fixing Provably Secure Onion Routing” (arXiv:1910.13772, §IV-A): “The exit node hence can learn the length of the chosen path”.`,

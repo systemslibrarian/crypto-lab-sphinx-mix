@@ -210,10 +210,9 @@ so "the sender can only be linked to the exit node"; where the recipient is the 
 in HORNET's setup phase, a corrupt recipient "just has to notice that Sphinx's integrity check
 at the receiver failed". Exhibit 7 runs it: three senders, one marked packet, one failed check.
 
-**The last mix learns the path length in the original design.** The fixed-size header hides
-the length from the wire and from the mixes in the middle. It does not hide it from the exit,
-because the innermost block's padding is zeros and the exit sees them once it has decrypted
-its block: the run is (2(r − ν) + 1)·κ bytes long, so counting it gives ν. This lab builds the
+**The last mix learns the path length in the original design.** The fixed-size header has
+the same byte count at every supported path length. Traffic observations such as timing fall
+outside that format property. The exit decrypts the innermost block and sees its zero padding: the run is (2(r − ν) + 1)·κ bytes long, so counting it gives ν. This lab builds the
 original design by default, because that is the paper it implements, and an earlier version of
 exhibit 3 said the last mix "has no way to tell" padding from filler — which the lab's own
 header code contradicted. Exhibit 7 shows the leak and the fix (random padding, same paper);

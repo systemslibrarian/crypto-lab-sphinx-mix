@@ -46,6 +46,11 @@ export function renderLength(root: HTMLElement): void {
     })
   );
 
+  root.append(el('p', {
+    id: 'length-boundary',
+    text: 'Packet size alone cannot distinguish these route lengths. Traffic observations, such as when packets are sent and received, can still reveal information. The original zero padding also leaves a separate clue inside the exit’s decrypted routing block.',
+  }));
+
   const out = liveRegion('len-out');
   root.append(out);
 
