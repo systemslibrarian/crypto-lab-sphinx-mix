@@ -15,6 +15,7 @@ import { clonePacket, createPacket, type SphinxPacket } from '../sphinx/packet';
 import {
   byteHistogram,
   chiSquaredUniform,
+  equalBytes,
   hammingDistance,
   randomBytes,
   sharedByteCount,
@@ -24,11 +25,14 @@ import { BETA_LEN, KAPPA } from '../sphinx/params';
 import { unpadMessage } from '../sphinx/payload';
 
 const PATH = ['Mix A', 'Mix B', 'Mix C'] as const;
+const SAMPLE_MESSAGE = 'meet at the docks';
+const SAMPLE_BYTES = new TextEncoder().encode(SAMPLE_MESSAGE);
 
 export function renderPeel(root: HTMLElement): void {
   clear(root);
   let packet: SphinxPacket | null = null;
   let latest: MixResult | null = null;
+  let expectedIdentifier: Uint8Array;
   let hop = -1;
 
   root.append(
@@ -51,11 +55,8 @@ export function renderPeel(root: HTMLElement): void {
   const stepBtn = controls.querySelector<HTMLButtonElement>('#peel-step')!;
 
   function reset(): void {
-    const built = createPacket(
-      pathOf(network, PATH),
-      new TextEncoder().encode('meet at the docks'),
-      randomBytes(KAPPA)
-    );
+    expectedIdentifier = randomBytes(KAPPA);
+    const built = createPacket(pathOf(network, PATH), SAMPLE_BYTES, expectedIdentifier);
     packet = clonePacket(built.packet);
     latest = null;
     hop = -1;
@@ -86,7 +87,10 @@ export function renderPeel(root: HTMLElement): void {
         ])
       );
     });
-    out.append(row);
+    out.append(row, kv([
+      ['Expected sample message', SAMPLE_MESSAGE],
+      ['Expected delivery identifier', toHex(expectedIdentifier)],
+    ]));
 
     if (hop < 0) {
       out.append(
@@ -140,14 +144,27 @@ export function renderPeel(root: HTMLElement): void {
 
     if (latest.kind === 'deliver') {
       const delivery = unpadMessage(latest.payload);
+      const identifierMatches = equalBytes(latest.identifier, expectedIdentifier);
       out.append(
         el('h3', { text: 'Routing completed at the exit' }),
-        kv([['Delivery identifier', toHex(latest.identifier)]]),
-        delivery.message === null
-          ? verdict('fail', [`Payload format rejected: ${delivery.detail}.`])
-          : kv([['Recovered message', new TextDecoder().decode(delivery.message)]]),
-        el('p', { text: 'The marker and length checks establish payload format in this sample. They do not authenticate the message.' })
+        kv([['Delivery identifier', toHex(latest.identifier)]])
       );
+      if (delivery.message === null) {
+        out.append(verdict('fail', [`Payload format rejected: ${delivery.detail}.`]));
+      } else {
+        const messageMatches = equalBytes(delivery.message, SAMPLE_BYTES);
+        out.append(
+          kv([['Recovered message', new TextDecoder('utf-8', { ignoreBOM: true }).decode(delivery.message)]]),
+          verdict(identifierMatches && messageMatches ? 'pass' : 'fail', [
+            identifierMatches && messageMatches
+              ? `The delivery identifier and all ${SAMPLE_BYTES.length} message bytes match this sample.`
+              : 'The recovered identifier or message bytes differ from this sample.',
+          ])
+        );
+      }
+      out.append(el('p', {
+        text: 'The marker and length checks establish payload format in this sample. They do not authenticate the message.',
+      }));
       return;
     }
     if (!t.betaOut) return;

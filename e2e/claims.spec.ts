@@ -60,7 +60,7 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   await expect(peel.getByText('Recovered message')).toHaveCount(0);
   for (let i = 0; i < 3; i++) await step.click();
   await expect(step).toBeDisabled();
-  await expect(peel.getByText('meet at the docks', { exact: true })).toBeVisible();
+  await expect(peel.locator('dt:text-is("Recovered message") + dd')).toHaveText('meet at the docks');
   await expect(peel.getByText(/They do not authenticate the message/)).toBeVisible();
   await peel.getByRole('button', { name: 'New packet' }).click();
   await expect(peel.getByText('Recovered message')).toHaveCount(0);
@@ -811,18 +811,26 @@ test('the exit recognises its role and the length panel identifies what a rebuil
   await boot(page);
   await page.locator('#tab-peel').click();
   await expect(page.locator('#panel-peel')).toContainText('An exit sees END and the delivery identifier');
-  for (let i = 0; i < 3; i++) await page.locator('#peel-step').click();
   const result = page.locator('#peel-out');
+  const expectedId = result.locator('dt:text-is("Expected delivery identifier") + dd');
+  const expectedMessage = result.locator('dt:text-is("Expected sample message") + dd');
+  await expect(expectedId).toHaveText(/^[0-9a-f]{32}$/, { timeout: 3000 });
+  const firstId = await expectedId.innerText();
+  await expect(expectedMessage).toHaveText('meet at the docks');
+  for (let i = 0; i < 3; i++) await page.locator('#peel-step').click();
   await expect(result).toContainText('END — this mix is the exit');
   await expect(result).toContainText('Routing completed at the exit');
   await expect(result).toContainText('meet at the docks');
-  await expect(result.locator('dt:text-is("Delivery identifier") + dd')).toHaveText(/^[0-9a-f]{32}$/);
+  await expect(result.locator('dt:text-is("Delivery identifier") + dd')).toHaveText(firstId);
+  await expect(result.getByText('The delivery identifier and all 17 message bytes match this sample.')).toBeVisible();
   await expect(result).toContainText('They do not authenticate the message.');
   const scan = await new AxeBuilder({ page }).include('#peel-out')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
   await page.locator('#peel-new').click();
   await expect(result).not.toContainText('Recovered message');
+  await expect(result).not.toContainText('message bytes match this sample');
+  await expect(expectedId).not.toHaveText(firstId);
   await page.locator('#tab-length').click();
   await expect(page.locator('#len-rebuild')).toHaveAccessibleName('Rebuild with fresh packet randomness');
   await expect(page.locator('#panel-length')).toContainText('keeps the relay keys for this page session');

@@ -106,7 +106,9 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    and the fixed lengths.
 2. **Peel** — Step a packet through three mixes one hop at a time. Each hop derives its
    shared secret, checks the header MAC, unwraps the routing block, blinds the group element
-   and forwards. The measurement panel shows input against output as a **Hamming distance**
+   and forwards. The exit compares the recovered identifier and message bytes with the sample
+   values shown before the first hop. The measurement panel compares input and output with a
+   **Hamming distance**
    and a **byte-distribution histogram**, with the coincidentally-matching bytes highlighted —
    not as "zero shared bytes", which is false and which a disclosure explains at length.
 3. **Fixed length** — Drive the path from one hop to five. The header, the payload and the
