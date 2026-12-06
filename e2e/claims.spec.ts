@@ -194,13 +194,18 @@ test.describe('the page tells the truth', () => {
     await page.goto('.');
     const out = page.locator('#build-out');
     const next = page.locator('#build-next');
+    await expect(out).toContainText('The packet has been built.');
     await next.click();
+    await expect(out).toContainText('inspecting this layer');
     const inner = out.locator('.card').filter({ hasText: 'the routing block for Mix C' });
     await expect.soft(inner).toContainText('the preceding mixes append');
     await expect.soft(inner).toContainText('The filler is appended after that XOR');
     const innerFields = await inner.locator('.kv').innerText();
     expect.soft(innerFields).toMatch(/Zero padding\s*80 bytes/);
     expect.soft(innerFields).toMatch(/Filler φ₂\s*64 bytes/);
+    await next.click();
+    await page.locator('#build-back').click();
+    expect(await inner.locator('.kv').innerText()).toBe(innerFields);
     await next.click();
     await next.click();
     await expect.soft(out.locator('.kv').first()).toContainText('0 bytes (the first mix has no preceding hops)');
@@ -209,6 +214,11 @@ test.describe('the page tells the truth', () => {
     await sizes.locator('summary').click();
     await expect(sizes).toContainText('176 bytes');
     await expect(sizes).toContainText('224-byte header');
+    await expect(sizes).toContainText('At a forwarding hop');
+    await expect(sizes).toContainText('the END marker and delivery ID');
+    const scan = await new AxeBuilder({ page }).include('#panel-build')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
     await page.locator('#build-msg').fill('A new book');
     await expect(out.locator('.verdict-pass')).toHaveCount(0);
     await expect(next).toBeDisabled();

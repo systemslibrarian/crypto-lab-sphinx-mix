@@ -101,9 +101,9 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
 
 ## Exhibits
 
-1. **Build a path** — Pick a message; watch the header construct in reverse, innermost layer
-   first, because that is the order the construction runs in. Each step shows the routing
-   block for one hop, its MAC, its filler, and the length staying put.
+1. **Build a path** — Build a packet for a message, then inspect its calculated layers in construction
+   order, innermost first. Each step shows one hop’s routing block, MAC, filler
+   and the fixed lengths.
 2. **Peel** — Step a packet through three mixes one hop at a time. Each hop derives its
    shared secret, checks the header MAC, unwraps the routing block, blinds the group element
    and forwards. The measurement panel shows input against output as a **Hamming distance**

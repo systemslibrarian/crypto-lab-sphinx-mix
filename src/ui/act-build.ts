@@ -25,7 +25,7 @@ export function renderBuild(root: HTMLElement): void {
     el('h2', { text: 'Build a path' }),
     el('p', {
       text:
-        'A sender picks three mixes and writes one routing instruction for each. The instruction for the LAST mix is written first, and every earlier one is wrapped around it — so watch this play in reverse. Nothing here is animation for its own sake: this is the order the construction actually runs in, because each layer encrypts the layer inside it.',
+        'A sender picks three mixes and writes one routing instruction for each. The instruction for the LAST mix is written first, and every earlier one is wrapped around it — so the header is built from the last mix outward. Build the packet once, then use Next and Back to inspect its calculated layers in that order.',
     })
   );
 
@@ -105,7 +105,7 @@ export function renderBuild(root: HTMLElement): void {
               class: 'hopnode-meta',
               text: `id ${toHex(pathOf(network, [name])[0]!.id).slice(0, 8)}…`,
             }),
-            writing ? el('span', { class: 'hopnode-meta', text: 'writing this layer' }) : null,
+            writing ? el('span', { class: 'hopnode-meta', text: 'inspecting this layer' }) : null,
             written && !writing ? el('span', { class: 'hopnode-meta', text: 'layer sealed' }) : null,
           ]
         )
@@ -116,15 +116,15 @@ export function renderBuild(root: HTMLElement): void {
     if (step === 0) {
       out.append(
         verdict('info', [
-          'Nothing is wrapped yet. Press ',
+          'The packet has been built. Press ',
           el('strong', { text: 'Next' }),
-          ` to write the innermost layer — the one only ${PATH[nu - 1]} can read.`,
+          ` to inspect the innermost layer — the one only ${PATH[nu - 1]} can read.`,
         ])
       );
       out.append(
         el('p', {
           class: 'stack-note',
-          text: `The sender has already done the one thing it cannot do later: it derived a shared secret with every mix on the path in advance, from a single random scalar. Mix A's secret is s₀, Mix B's is s₁, Mix C's is s₂ — and no mix can compute another mix's.`,
+          text: `To build these layers, the sender starts from one random scalar and derives a separate shared secret for each mix. Mix A uses s₀, Mix B uses s₁, and Mix C uses s₂.`,
         })
       );
       return;
@@ -173,7 +173,7 @@ export function renderBuild(root: HTMLElement): void {
     if (step === nu) {
       out.append(
         verdict('pass', [
-          'Header complete. The sender transmits ',
+          'Header complete. In this example, the sender would transmit ',
           el('code', { text: `(α₀, β₀, γ₀)` }),
           ` — ${HEADER_LEN} bytes — plus a ${PAYLOAD_LEN}-byte payload, to ${PATH[0]}.`,
         ])
@@ -191,7 +191,7 @@ export function renderBuild(root: HTMLElement): void {
             text: `r is the maximum path length — ${MAX_HOPS} here — and κ is the security parameter, ${KAPPA} bytes. The routing block is (2r + 1)·κ = ${BETA_LEN} bytes, the MAC is κ = ${GAMMA_LEN} bytes, and the group element is ${ALPHA_LEN} bytes. The three fields together make the ${HEADER_LEN}-byte header.`,
           }),
           el('p', {
-            text: `Each hop consumes exactly 2κ bytes: the next mix's id, and the MAC that mix will check. A mix strips those 2κ bytes off the front and appends 2κ bytes of its own keystream to the back, so the block is the same size going out as coming in. Act 3 shows the filler that makes the appended bytes indistinguishable from real instructions.`,
+            text: `At a forwarding hop, the first 2κ bytes after unwrapping are the next mix’s ID and MAC. The mix removes them and appends 2κ keystream bytes, keeping the forwarded block the same size. At the last hop, those first 2κ bytes hold the END marker and delivery ID. That hop delivers the payload instead of forwarding the header.`,
           }),
         ])
       );
