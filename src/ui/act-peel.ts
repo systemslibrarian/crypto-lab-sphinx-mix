@@ -41,6 +41,9 @@ export function renderPeel(root: HTMLElement): void {
     el('p', {
       text:
         'Each mix derives its hop secret, checks the routing-block MAC and reads one instruction. A forwarding mix gets the next hop and blinds the group element. An exit sees END and the delivery identifier, so it knows it is last. The fixed packet size alone tells a relay neither the full route nor the original sender’s identity.',
+    }),
+    el('p', {
+      text: 'Peel checks each relay’s replay cache without recording new tags.',
     })
   );
 

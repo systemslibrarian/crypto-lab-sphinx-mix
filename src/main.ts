@@ -94,7 +94,7 @@ function scopeNotice(): HTMLElement {
     }),
     el('p', {
       text:
-        'What is simulated: the clock. Act 6 schedules arrivals in integer rounds rather than wall-clock time, because a browser tab cannot demonstrate a mixnet in real seconds. The packets in it are real; the timing is a model, and the disclosure inside that act names exactly which attacks the model leaves out.',
+        'What is simulated: the traffic, relay scheduling, and observer. Act 6 schedules packet arrivals and pool releases in integer rounds. The packets are constructed and processed with the teaching format. The timing and sender uncertainty come from the configured model.',
     }),
     el('p', {
       text:

@@ -553,7 +553,8 @@ test.describe('the page tells the truth', () => {
     expect(scope).toContain('NOT PRODUCTION CRYPTO');
     expect(scope).toMatch(/What is real/);
     expect(scope).toMatch(/What is simulated/);
-    expect(scope).toContain('the clock');
+    expect(scope).toContain('the traffic, relay scheduling, and observer');
+    expect(scope).toContain('timing and sender uncertainty come from the configured model');
     expect(scope).toMatch(/nothing here is constant-time/i);
   });
 
@@ -825,6 +826,7 @@ test('the exit recognises its role and the length panel identifies what a rebuil
   await boot(page);
   await page.locator('#tab-peel').click();
   await expect(page.locator('#panel-peel')).toContainText('An exit sees END and the delivery identifier');
+  await expect(page.locator('#panel-peel')).toContainText('checks each relay’s replay cache without recording new tags');
   const result = page.locator('#peel-out');
   const expectedId = result.locator('dt:text-is("Expected delivery identifier") + dd');
   const expectedMessage = result.locator('dt:text-is("Expected sample message") + dd');

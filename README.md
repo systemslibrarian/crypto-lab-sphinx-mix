@@ -83,10 +83,9 @@ path length from one hop to five. The Fixed Length panel builds a sample for the
   header MACs, the ChaCha20 filler and routing-block keystream, the LIONESS permutation,
   every failure check, and every packet built or peeled anywhere on the page. Everything runs
   in the browser; no key material leaves the tab and there is no backend to send it to.
-* **Simulated:** the clock, and only the clock. Exhibit 6 schedules arrivals in integer
-  rounds rather than wall-clock time, because a browser tab cannot demonstrate a mixnet in
-  real seconds. The packets in it are real Sphinx packets and every cryptographic check
-  really runs.
+* **Simulated:** the traffic, relay scheduling, and observer. Exhibit 6 schedules packet
+  arrivals and pool releases in integer rounds. It runs the teaching format’s packet
+  processing and checks. The timing and sender uncertainty come from the configured model.
 * **Not present:** constant-time execution (JavaScript offers no timing guarantees at all),
   a directory authority, key rotation, epoch handling, packet-size negotiation, or any
   persistence — mix keys are regenerated on every page load.
@@ -106,7 +105,8 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    and the fixed lengths.
 2. **Peel** — Step a packet through three mixes one hop at a time. Each hop derives its
    shared secret, checks the header MAC, unwraps the routing block, blinds the group element
-   and forwards. The exit compares the recovered identifier and message bytes with the sample
+   and forwards. Peel looks up replay tags in the relay’s cache without storing them.
+   The exit compares the recovered identifier and message bytes with the sample
    values shown before the first hop. The measurement panel compares input and output with a
    **Hamming distance**
    and a **byte-distribution histogram**, with the coincidentally-matching bytes highlighted —
