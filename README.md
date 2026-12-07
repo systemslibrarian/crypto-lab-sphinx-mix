@@ -75,7 +75,7 @@ guarantee depends on the packet construction and adversary model.
 
 **Parameters.** κ = 16 bytes, r = 5 (maximum path length), routing block β = (2r+1)·κ = 176
 bytes, header = 224 bytes, payload = 1024 bytes, whole packet = 1248 bytes — for *every*
-path length from one hop to five.
+path length from one hop to five. The Fixed Length panel builds a sample for the chosen path and reports its header, payload and serialized packet lengths.
 
 **Honest scoping.** **Not production crypto — a teaching demo.**
 

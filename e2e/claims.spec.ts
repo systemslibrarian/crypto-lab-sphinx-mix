@@ -232,6 +232,7 @@ test.describe('the page tells the truth', () => {
   test('the header sizes the hero implies and the length act prints agree, and sum', async ({ page }) => {
     await boot(page);
     await openAct(page, /Fixed length/, '#panel-length');
+    await expect(page.locator('#panel-length .verdict-pass')).toContainText('Measured from the current sample');
     const verdict = await page.locator('#panel-length .verdict-pass').innerText();
     const header = intFrom(verdict, /Header (\d+) bytes/);
     const payload = intFrom(verdict, /payload (\d+) bytes/);

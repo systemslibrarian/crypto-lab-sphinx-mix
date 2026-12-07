@@ -8,9 +8,9 @@
 import { button, clear, disclosure, el, hexDump, kv, liveRegion, pill, verdict } from './dom';
 import { network } from './state';
 import { pathOf, MIX_NAMES } from '../sphinx/network';
-import { createHeader } from '../sphinx/header';
+import { createPacket, serialize } from '../sphinx/packet';
 import { randomBytes } from '../sphinx/bytes';
-import { BETA_LEN, GAMMA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PACKET_LEN, PAYLOAD_LEN } from '../sphinx/params';
+import { BETA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PACKET_LEN, PAYLOAD_LEN } from '../sphinx/params';
 
 export function renderLength(root: HTMLElement): void {
   clear(root);
@@ -57,7 +57,13 @@ export function renderLength(root: HTMLElement): void {
   function render(): void {
     clear(out);
     const names = MIX_NAMES.slice(0, hops);
-    const build = createHeader(pathOf(network, names), randomBytes(KAPPA));
+    const { build, packet } = createPacket(pathOf(network, names), Uint8Array.of(0x41), randomBytes(KAPPA));
+    const { alpha, beta, gamma } = packet.header;
+    const headerBytes = alpha.length + beta.length + gamma.length;
+    const payloadBytes = packet.payload.length;
+    const packetBytes = serialize(packet).length;
+    const matchesProfile = headerBytes === HEADER_LEN && payloadBytes === PAYLOAD_LEN &&
+      packetBytes === PACKET_LEN && packetBytes === headerBytes + payloadBytes;
     const innerBeta = build.betas[hops - 1]!;
     const filler = build.fillers[hops - 1]!;
     const instructionBytes = BETA_LEN - filler.length;
@@ -74,10 +80,10 @@ export function renderLength(root: HTMLElement): void {
     out.append(row);
 
     out.append(
-      verdict('pass', [
-        `Header ${HEADER_LEN} bytes · payload ${PAYLOAD_LEN} bytes · packet ${PACKET_LEN} bytes — for `,
+      verdict(matchesProfile ? 'pass' : 'fail', [
+        `Measured from the current sample: Header ${headerBytes} bytes · payload ${payloadBytes} bytes · packet ${packetBytes} bytes — for `,
         el('strong', { text: `${hops} hop${hops === 1 ? '' : 's'}` }),
-        ', and for every other path length on this control.',
+        matchesProfile ? '. Select another route length to compare.' : '. These sizes disagree with the teaching profile.',
       ])
     );
 
@@ -119,10 +125,10 @@ export function renderLength(root: HTMLElement): void {
       kv([
         ['Path length ν', String(hops)],
         ['Maximum r', String(MAX_HOPS)],
-        ['Routing block β', `${BETA_LEN} bytes = (2r + 1)·κ`],
+        ['Routing block β', `${beta.length} bytes = (2r + 1)·κ`],
         ['Filler φ (2·(ν−1)·κ)', `${filler.length} bytes`],
-        ['MAC γ', `${GAMMA_LEN} bytes`],
-        ['Group element α', '32 bytes'],
+        ['MAC γ', `${gamma.length} bytes`],
+        ['Group element α', `${alpha.length} bytes`],
       ])
     );
 
