@@ -128,12 +128,12 @@ export function renderLength(root: HTMLElement): void {
 
     if (filler.length > 0) {
       card.append(el('h4', { text: 'The filler, as it sits in the innermost block' }));
-      card.append(hexDump(filler, { label: 'filler bytes at the last hop' }));
+      card.append(hexDump(filler, { limit: filler.length, label: 'filler bytes in the block arriving at the exit' }));
       card.append(
         el('p', { class: 'status-line' }, [
-          'These bytes were computed by the SENDER, ',
+          'The sender predicts these combined bytes ',
           pill('neutral', `${hops - 1} hop${hops === 2 ? '' : 's'} in advance`),
-          ', from the shared secrets of the earlier mixes — because those mixes are each going to append exactly this keystream as they strip their own instructions off the front.',
+          ', using the shared secrets of the earlier mixes. Each forwarder appends 2κ bytes from its own keystream and XORs its keystream over any filler already in the block.',
         ])
       );
     } else {
@@ -149,13 +149,13 @@ export function renderLength(root: HTMLElement): void {
     out.append(
       disclosure('The filler recurrence, and why it has to be the sender that computes it', [
         el('p', {
-          text: 'φ₀ is empty. φᵢ = (φᵢ₋₁ ‖ 0₂κ) ⊕ ρ(h_ρ(sᵢ₋₁))[(2(r−i)+3)κ … (2r+3)κ]. Each step appends 2κ zero bytes and XORs the tail of the previous hop\'s keystream over the whole thing.',
+          text: 'φ₀ is empty. φᵢ = (φᵢ₋₁ ‖ 0₂κ) ⊕ ρ(h_ρ(sᵢ₋₁))[(2(r−i)+3)κ … (2r+3)κ−1]. Each step appends 2κ zero bytes and XORs the tail of the previous hop’s keystream over the whole result. The slice endpoints are inclusive, as in the paper.',
         }),
         el('p', {
-          text: 'Only the sender can do this, because only the sender knows every sᵢ at once. A mix knows one secret; it appends its 2κ bytes of keystream to the tail without ever seeing what the earlier hops appended, and the result matches the sender\'s prediction exactly. That agreement is what the MAC at the next hop confirms.',
+          text: 'The sender derives all the hop secrets while building the packet. Each mix uses its own secret to unwrap and forward one layer. The next hop’s MAC checks the whole routing block, including the filler produced by the preceding hops.',
         }),
-        el('p', { text: 'The innermost block as it goes on the wire — instructions and filler alike, all of it already encrypted:' }),
-        hexDump(innerBeta, { limit: 48, label: 'innermost routing block, encrypted' }),
+        el('p', { text: 'The full routing block arriving at the exit, before the exit unwraps it. The sender XORs the END marker, delivery identifier and zero padding with the exit’s keystream, then appends the filler shown above.' }),
+        hexDump(innerBeta, { limit: BETA_LEN, label: 'routing block arriving at the exit' }),
       ])
     );
   }

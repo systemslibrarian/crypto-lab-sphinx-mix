@@ -277,6 +277,19 @@ test.describe('the page tells the truth', () => {
       const fillerLegend = intFrom(legend, /filler φ: (\d+) B/);
       expect(instructions + fillerLegend).toBe(beta);
       expect(fillerLegend).toBe(filler);
+
+      const recurrence = page.locator('#panel-length details').filter({ hasText: 'The filler recurrence' });
+      await recurrence.locator('summary').click();
+      await expect(recurrence).toContainText('(2r+3)κ−1');
+      const block = await recurrence.getByRole('group', { name: 'routing block arriving at the exit' }).innerText();
+      const blockHex = block.replace(/\s/g, '');
+      expect(blockHex).toHaveLength(2 * beta);
+      if (filler > 0) {
+        const tail = await page.getByRole('group', { name: 'filler bytes in the block arriving at the exit' }).innerText();
+        const tailHex = tail.replace(/\s/g, '');
+        expect(tailHex).toHaveLength(2 * filler);
+        expect(blockHex.slice(-2 * filler)).toBe(tailHex);
+      }
     }
     expect(seen.size, 'the header size must be identical at every path length').toBe(1);
     const boundary = page.locator('#length-boundary');
