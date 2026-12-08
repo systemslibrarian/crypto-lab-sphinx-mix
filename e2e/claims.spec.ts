@@ -58,8 +58,10 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   const peel = page.locator('#panel-peel');
   const step = peel.getByRole('button', { name: 'Peel one hop' });
   await expect(peel.getByText('Recovered message')).toHaveCount(0);
-  for (let i = 0; i < 3; i++) await step.click();
+  await step.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
   await expect(step).toBeDisabled();
+  await expect(peel.getByRole('heading', { name: 'Routing completed at the exit' })).toBeFocused();
   await expect(peel.locator('dt:text-is("Recovered message") + dd')).toHaveText('meet at the docks');
   await expect(peel.getByText(/They do not authenticate the message/)).toBeVisible();
   await peel.getByRole('button', { name: 'New packet' }).click();

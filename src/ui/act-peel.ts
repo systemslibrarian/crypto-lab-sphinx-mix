@@ -68,11 +68,13 @@ export function renderPeel(root: HTMLElement): void {
 
   function advance(): void {
     if (!packet || hop >= PATH.length - 1) return;
+    const stepHadFocus = document.activeElement === stepBtn;
     const mix = network.mixes.find((m) => m.name === PATH[hop + 1])!;
     latest = processPacket(mix, packet, directory(network), false);
     hop += 1;
     packet = latest.kind === 'forward' ? latest.packet : null;
     render();
+    if (stepHadFocus && stepBtn.disabled) out.querySelector<HTMLElement>('#peel-result')?.focus();
   }
 
   function render(): void {
@@ -103,7 +105,10 @@ export function renderPeel(root: HTMLElement): void {
     }
 
     if (latest?.kind === 'drop') {
-      out.append(verdict('fail', [`Packet discarded: ${latest.code}.`]));
+      const result = verdict('fail', [`Packet discarded: ${latest.code}.`]);
+      result.id = 'peel-result';
+      result.tabIndex = -1;
+      out.append(result);
       return;
     }
     if (!latest) return;
@@ -149,7 +154,7 @@ export function renderPeel(root: HTMLElement): void {
       const delivery = unpadMessage(latest.payload);
       const identifierMatches = equalBytes(latest.identifier, expectedIdentifier);
       out.append(
-        el('h3', { text: 'Routing completed at the exit' }),
+        el('h3', { id: 'peel-result', tabindex: -1, text: 'Routing completed at the exit' }),
         kv([['Delivery identifier', toHex(latest.identifier)]])
       );
       if (delivery.message === null) {
