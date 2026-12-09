@@ -69,8 +69,14 @@ export function renderBuild(root: HTMLElement): void {
 
   function setStep(next: number): void {
     if (!build) return;
+    const focusedControl = document.activeElement;
     step = Math.max(0, Math.min(PATH.length, next));
     render();
+    if (focusedControl === nextBtn && nextBtn.disabled) {
+      out.querySelector<HTMLElement>('#build-result')?.focus();
+    } else if (focusedControl === backBtn && backBtn.disabled) {
+      nextBtn.focus();
+    }
   }
 
   function render(): void {
@@ -172,8 +178,9 @@ export function renderBuild(root: HTMLElement): void {
 
     if (step === nu) {
       out.append(
+        el('h3', { id: 'build-result', tabindex: -1, text: 'Header complete' }),
         verdict('pass', [
-          'Header complete. In this example, the sender would transmit ',
+          'In this example, the sender would transmit ',
           el('code', { text: `(α₀, β₀, γ₀)` }),
           ` — ${HEADER_LEN} bytes — plus a ${PAYLOAD_LEN}-byte payload, to ${PATH[0]}.`,
         ])

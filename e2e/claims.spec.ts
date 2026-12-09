@@ -35,6 +35,33 @@ import { expect, test, type Page } from '@playwright/test';
  * evidence fixture IS a test.
  */
 
+test('Build preserves keyboard focus at both ends of the layer walkthrough', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await boot(page);
+  await openAct(page, /Build a path/, '#panel-build');
+  const build = page.locator('#panel-build');
+  const next = build.getByRole('button', { name: /Next/ });
+  const back = build.getByRole('button', { name: /Back/ });
+  await next.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  await expect(next).toBeDisabled();
+  const result = build.getByRole('heading', { name: 'Header complete' });
+  await expect(result).toBeFocused();
+  await expect(result).toBeInViewport();
+
+  await back.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  await expect(back).toBeDisabled();
+  await expect(next).toBeFocused();
+  await expect(build.locator('#build-progress')).toHaveText('Step 0 / 3');
+  await expect(result).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(build.locator('#build-progress')).toHaveText('Step 1 / 3');
+  const scan = await new AxeBuilder({ page }).include('#panel-build')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the introductory scope agrees with honest packet measurements', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 844 });
   await boot(page);
