@@ -20,7 +20,7 @@ export function renderTiming(root: HTMLElement): void {
     el('h2', { text: 'Timing correlation' }),
     el('p', {
       text:
-        'Packet checks and fixed lengths describe the packet format. In this traffic model, an observer sees every link and knows the scheduling rule. The entropy calculation describes uncertainty about the sender of each delivered packet.',
+        'Packet checks and fixed lengths describe the packet format. In this traffic model, an observer sees every link and knows the scheduling rule. The entropy calculation describes uncertainty about the sender of each delivered packet. Each run keeps its own replay caches, separate from the Replay exercise.',
     })
   );
 
@@ -97,6 +97,7 @@ export function renderTiming(root: HTMLElement): void {
   }
 
   function applyPreset(p: Partial<TrafficConfig>): void {
+    if (busy) return;
     Object.assign(config, p);
     senders.setValue(config.senders);
     perSender.setValue(config.packetsPerSender);
@@ -127,7 +128,11 @@ export function renderTiming(root: HTMLElement): void {
 
   function setBusy(value: boolean): void {
     busy = value;
-    for (const control of [runBtn, presetA, presetB, strategy, senders.input, perSender.input, cover.input]) {
+    for (const action of [runBtn, presetA, presetB]) {
+      if (value) action.setAttribute('aria-disabled', 'true');
+      else action.removeAttribute('aria-disabled');
+    }
+    for (const control of [strategy, senders.input, perSender.input, cover.input]) {
       control.disabled = value;
     }
     threshold.input.disabled = value || config.strategy === 'immediate';

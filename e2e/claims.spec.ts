@@ -845,6 +845,33 @@ test('a fresh Peel sample preserves the tags recorded in Replay', async ({ page 
   await expect(page.locator('#replay-seen')).toContainText('remembering 2 shared-secret tags');
 });
 
+test('a separate timing run preserves the Replay panel cache', async ({ page }) => {
+  await boot(page);
+  await openAct(page, /Timing correlation/, '#panel-timing');
+  await expect(page.locator('#tc-run')).toBeEnabled();
+  await openAct(page, /^Replay$/, '#panel-replay');
+  const seen = page.locator('#replay-seen');
+  const startingCount = intFrom(await seen.innerText(), /remembering (\d+) shared-secret/);
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#replay-new').click();
+    await page.locator('#replay-send').click();
+  }
+  await expect(seen).toContainText(`remembering ${startingCount + 3} shared-secret tags`);
+
+  await openAct(page, /Timing correlation/, '#panel-timing');
+  const timing = page.locator('#panel-timing');
+  await timing.getByLabel('Mix strategy').selectOption('pool');
+  await timing.locator('#tc-threshold').fill('8');
+  await timing.getByRole('button', { name: 'Run the network' }).click();
+  await expect(timing.getByRole('heading', { name: 'No packets delivered' })).toBeVisible();
+
+  await openAct(page, /^Replay$/, '#panel-replay');
+  await page.locator('#replay-new').click();
+  await expect(seen).toContainText(`remembering ${startingCount + 3} shared-secret tags`);
+  await page.locator('#replay-send').click();
+  await expect(seen).toContainText(`remembering ${startingCount + 4} shared-secret tags`);
+});
+
 test('the exit recognises its role and the length panel identifies what a rebuild changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   // `boot`, not a bare goto: it emulates the reduced-motion preference, which
@@ -879,6 +906,44 @@ test('the exit recognises its role and the length panel identifies what a rebuil
   await page.locator('#tab-length').click();
   await expect(page.locator('#len-rebuild')).toHaveAccessibleName('Rebuild with fresh packet randomness');
   await expect(page.locator('#panel-length')).toContainText('keeps the relay keys for this page session');
+});
+
+test('timing actions retain keyboard focus while a run is busy', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.clock.install();
+  await boot(page);
+  await openAct(page, /Timing correlation/, '#panel-timing');
+  const panel = page.locator('#panel-timing');
+  const run = panel.getByRole('button', { name: 'Run the network' });
+  const preset = panel.getByRole('button', { name: /Preset: eight senders/ });
+  await expect(run).toBeEnabled();
+  await panel.getByLabel('Mix strategy').selectOption('pool');
+  await panel.locator('#tc-threshold').fill('8');
+  await panel.getByLabel('Cover packets each').fill('2');
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await run.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel.locator('#tc-status')).toContainText('Building real Sphinx packets');
+  await expect(run).toBeFocused();
+  await expect(run).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(preset).toBeFocused();
+  await expect(preset).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByLabel('Senders')).toHaveValue('1');
+  await expect(panel.getByLabel('Cover packets each')).toHaveValue('2');
+  await expect(panel.locator('#tc-threshold')).toHaveValue('8');
+  await expect(panel.locator('#tc-out').locator('.verdict-pass, .meter')).toHaveCount(0);
+  await page.clock.resume();
+  await expect(panel.getByRole('heading', { name: 'No packets delivered' })).toBeVisible();
+  await expect(preset).toBeFocused();
+  await expect(run).toBeEnabled();
+  await expect(preset).toBeEnabled();
+  const scan = await new AxeBuilder({ page }).include('#panel-timing')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('timing results retire on edit and empty delivery has no entropy verdict', async ({ page }) => {

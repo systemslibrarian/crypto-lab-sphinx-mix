@@ -182,11 +182,8 @@ const yieldToPage = (): Promise<void> => new Promise<void>((resolve) => setTimeo
  * Route diversity is what makes layered mixing worth anything, and running the
  * fixed-route version is how you find that out.
  *
- * `net` is reused across calls so the mix keys stay stable for a session, but
- * a fresh seen-tag set is installed per run: without it, re-running an
- * identical configuration would trip every replay detector and the act would
- * look broken. That is a property of running the same simulation twice, not of
- * the protocol.
+ * Each run keeps the supplied mix keys and uses its own replay caches.
+ * It does not clear or populate the caller's caches.
  */
 export async function runTraffic(
   config: TrafficConfig,
@@ -196,12 +193,12 @@ export async function runTraffic(
 ): Promise<TrafficResult> {
   const rng = makeRng(seed);
   const senderNames = Array.from({ length: config.senders }, (_, i) => `S-${String.fromCharCode(65 + i)}`);
-  for (const m of net.mixes) m.seen = new Set<string>();
+  const mixes = net.mixes.map((mix) => ({ ...mix, seen: new Set<string>() }));
 
-  const available = net.mixes.length;
+  const available = mixes.length;
   const hops = Math.min(config.pathLength, available);
   if (hops < 1) throw new RangeError('a path needs at least one mix');
-  const directory = net.mixes.map((m) => m.id);
+  const directory = mixes.map((m) => m.id);
   const threshold = config.strategy === 'immediate' ? 1 : Math.max(1, config.poolThreshold);
 
   /** A uniformly random route of `hops` distinct mixes. */
@@ -220,7 +217,7 @@ export async function runTraffic(
     for (let k = 0; k < config.packetsPerSender; k++) {
       for (let c = 0; c <= config.coverPerReal; c++) {
         const route = pickRoute();
-        const path = route.map((i) => nodeRef(net.mixes[i]!));
+        const path = route.map((i) => nodeRef(mixes[i]!));
         const built = createPacket(
           path,
           new TextEncoder().encode(`sender ${s} message ${k}${c ? ` cover ${c}` : ''}`),
@@ -233,7 +230,7 @@ export async function runTraffic(
             posterior: pointMass(config.senders, s),
             emittedAt: Math.floor(rng() * 4),
             deliveredAt: null,
-            route: route.map((i) => net.mixes[i]!.name),
+            route: route.map((i) => mixes[i]!.name),
             packet: built.packet,
             allChecksPassed: true,
           },
@@ -265,7 +262,7 @@ export async function runTraffic(
     let moved = 0;
 
     for (let m = 0; m < available; m++) {
-      const mix: MixNode = net.mixes[m]!;
+      const mix: MixNode = mixes[m]!;
       const pool = pools[m]!;
 
       const flush = (): void => {

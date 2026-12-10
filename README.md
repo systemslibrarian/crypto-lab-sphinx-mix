@@ -131,6 +131,7 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    to end. Change the sender count, cover traffic and pool threshold. Compare delivered and held
    packets before comparing entropy, which is bounded by log₂(senders) for each delivery.
    The table labels true senders using simulator data and summarizes the modeled observer’s uncertainty.
+   Each timing run keeps its own replay caches, separate from the Replay exercise.
 
 7. **Path length leak** — What the last mix can count. In the original design the unused tail
    of the innermost routing block is zero padding; the exit decrypts its block, counts the run

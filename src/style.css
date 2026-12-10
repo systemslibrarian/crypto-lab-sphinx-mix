@@ -206,14 +206,14 @@ body {
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.btn:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
-.btn:disabled { color: var(--text-dim); border-color: var(--border); cursor: not-allowed; }
+.btn:hover:not(:disabled, [aria-disabled='true']) { background: var(--surface); border-color: var(--accent); }
+.btn:disabled, .btn[aria-disabled='true'] { color: var(--text-dim); border-color: var(--border); cursor: not-allowed; }
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--control-border);
 }
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in oklab, var(--accent) 86%, white);
   border-color: var(--text);
   color: var(--accent-ink);
@@ -223,7 +223,7 @@ body {
   border-color: var(--bad);
   color: var(--bad-text);
 }
-.btn-danger:hover:not(:disabled) {
+.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in oklab, var(--bad) 28%, var(--surface));
   border-color: var(--bad-text);
   color: var(--text);
