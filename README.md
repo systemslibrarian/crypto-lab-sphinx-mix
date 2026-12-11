@@ -228,12 +228,11 @@ better than chance under random padding, and that delivery is unaffected.
 **Anti-tagging is not integrity, and this lab says which one it chose.** LIONESS is a PRP, not
 an authentication code. It converts targeted modification into unpredictable corruption; it
 hands nobody an authenticity verdict. This lab uses the paper's route to a corruption check —
-**recognisable payload structure**: the plaintext begins with κ zero bytes and the recipient
-checks for them, so corruption survives with probability 2⁻¹²⁸. That detects damage. It does not
-authenticate a sender, and it offers nothing against an adversary who can predict or influence
-the plaintext structure. Explicit end-to-end authenticity requires a separate authenticator the
-sender and recipient share, under a key no mix holds, and Sphinx leaves that to the layer above
-on purpose: a mix format that demanded it would have to know something about the recipient.
+**recognisable payload structure**. The exit checks the fixed length, a 16-byte zero prefix
+and whether the declared message length fits. For a uniformly random decoded payload,
+the probability of passing the prefix check alone is 2⁻¹²⁸. Passing that check and the
+length check establishes only the expected structure. An end-to-end authenticator using a key
+unavailable to the mixes can provide a separate authenticity check at the application layer.
 
 **Check ordering is load-bearing.** A mix verifies the header MAC *before* recording the replay
 tag. Reversed, an adversary could take a legitimate packet in flight, corrupt one byte of the
