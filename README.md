@@ -158,9 +158,11 @@ depends on the traffic model, the mixing strategy, and the adversary’s observa
 
 **Do NOT use it when:**
 
-* **You need low latency.** Anonymity here comes from *delay and batching*. Exhibit 6 shows
-  what a zero-delay mixnet is worth: nothing. Any deployment that forwards immediately to keep
-  latency down has spent the packet format and bought no anonymity with it.
+* **You need a latency or anonymity estimate for a deployed system.** In Exhibit 6, a single
+  sender with immediate forwarding gives the simulated timing observer one possible sender
+  per delivery. A deployed system's latency and anonymity depend on its scheduling, traffic,
+  and observer model. For example, [Loopix](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/piotrowska)
+  combines brief independent message delays with cover traffic.
 * **There is only one plausible sender.** A mix format cannot manufacture an anonymity set.
   A single-user deployment is fully traceable however correct the cryptography is.
 * **You need end-to-end authenticity from the format.** Sphinx deliberately does not provide
