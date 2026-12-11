@@ -317,7 +317,8 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // that a renderer threw (see `watchPageErrors`).
   await expect(page.locator('#build-progress')).toHaveText('Step 0 / 3');
   await expect(page.locator('#panel-build .hopnode')).toHaveCount(3);
-  await expect(page.locator('#panel-build .verdict-info')).toContainText('Nothing is wrapped yet');
+  await expect(page.locator('#panel-build .verdict-info')).toContainText('The packet has been built');
+  await expect(page.getByRole('button', { name: 'Next ›' })).toBeEnabled();
   await expect(page.getByRole('button', { name: '‹ Back' })).toBeDisabled();
   for (const id of ['peel', 'length', 'replay', 'tagging', 'timing', 'leak']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
@@ -820,7 +821,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await page.getByRole('button', { name: 'Next ›' }).click();
     await expect(page.locator('#build-progress')).toHaveText(`Step ${step} / 3`);
   }
-  await expect(page.locator('#panel-build .verdict-pass')).toContainText('Header complete');
+  await expect(page.locator('#panel-build').getByRole('heading', { name: 'Header complete' })).toBeVisible();
+  await expect(page.locator('#panel-build .verdict-pass')).toContainText('224 bytes');
   await expect(page.getByRole('button', { name: 'Next ›' })).toBeDisabled();
   await scanAt('Build: stepped to the end — header complete, Next disabled');
 
