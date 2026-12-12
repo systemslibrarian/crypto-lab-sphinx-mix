@@ -21,8 +21,8 @@ import {
   sharedByteCount,
   toHex,
 } from '../sphinx/bytes';
-import { BETA_LEN, KAPPA } from '../sphinx/params';
-import { unpadMessage } from '../sphinx/payload';
+import { BETA_LEN, KAPPA, PAYLOAD_LEN } from '../sphinx/params';
+import { MAX_MESSAGE_LEN, unpadMessage } from '../sphinx/payload';
 
 const PATH = ['Mix A', 'Mix B', 'Mix C'] as const;
 const SAMPLE_MESSAGE = 'meet at the docks';
@@ -171,7 +171,9 @@ export function renderPeel(root: HTMLElement): void {
         );
       }
       out.append(el('p', {
-        text: 'The marker and length checks establish payload format in this sample. They do not authenticate the message.',
+        text: `END is a routing instruction. The separate payload checks require exactly ${PAYLOAD_LEN} bytes, ` +
+          `a ${KAPPA}-byte zero prefix, and a declared message length of at most ${MAX_MESSAGE_LEN} bytes. ` +
+          'They do not authenticate the message.',
       }));
       return;
     }

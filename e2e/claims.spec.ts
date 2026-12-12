@@ -895,6 +895,8 @@ test('the exit recognises its role and the length panel identifies what a rebuil
   await expect(result).toContainText('meet at the docks');
   await expect(result.locator('dt:text-is("Delivery identifier") + dd')).toHaveText(firstId);
   await expect(result.getByText('The delivery identifier and all 17 message bytes match this sample.')).toBeVisible();
+  await expect(result).toContainText('END is a routing instruction.');
+  await expect(result).toContainText('1024 bytes, a 16-byte zero prefix, and a declared message length of at most 1006 bytes');
   await expect(result).toContainText('They do not authenticate the message.');
   const scan = await new AxeBuilder({ page }).include('#peel-out')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
