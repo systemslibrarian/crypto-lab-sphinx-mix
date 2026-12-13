@@ -24,6 +24,10 @@ export function renderTiming(root: HTMLElement): void {
     })
   );
 
+  root.append(el('p', {
+    text: 'All packets start in a single batch. Their order at each first mix is randomized. Scheduling rounds track how mixes process, hold and forward the batch. The count can include a final idle round.',
+  }));
+
   const controls = el('div', { class: 'controls' });
   const senders = slider('tc-senders', 'Senders', { min: 1, max: 8, value: config.senders }, (v) => {
     config.senders = v;
@@ -117,7 +121,7 @@ export function renderTiming(root: HTMLElement): void {
       const result = await runTraffic({ ...config }, network, undefined, (built, total) => {
         status.textContent = `Building real Sphinx packets… ${built} of ${total}`;
       });
-      status.textContent = `${result.injected} packets entered the network over ${result.rounds} scheduling rounds.`;
+      status.textContent = `${result.injected} packet${result.injected === 1 ? " was" : "s were"} queued at the first mixes before round 1. The scheduler ran for ${result.rounds} round${result.rounds === 1 ? '' : 's'}.`;
       render(result);
     } catch {
       status.textContent = 'The network run did not finish. Run it again to measure these settings.';

@@ -94,7 +94,7 @@ function scopeNotice(): HTMLElement {
     }),
     el('p', {
       text:
-        'What is simulated: the traffic, relay scheduling, and observer. Act 6 schedules packet arrivals and pool releases in integer rounds. The packets are constructed and processed with the teaching format. The timing and sender uncertainty come from the configured model.',
+        'What is simulated: the traffic, relay scheduling, and observer. Act 6 queues all packets before the first round. The mixes process the queues and release pools in integer rounds. The packets are constructed and processed with the teaching format. The timing and sender uncertainty come from the configured model.',
     }),
     el('p', {
       text:

@@ -83,8 +83,8 @@ path length from one hop to five. The Fixed Length panel builds a sample for the
   header MACs, the ChaCha20 filler and routing-block keystream, the LIONESS permutation,
   every failure check, and every packet built or peeled anywhere on the page. Everything runs
   in the browser; no key material leaves the tab and there is no backend to send it to.
-* **Simulated:** the traffic, relay scheduling, and observer. Exhibit 6 schedules packet
-  arrivals and pool releases in integer rounds. It runs the teaching format’s packet
+* **Simulated:** the traffic, relay scheduling, and observer. Exhibit 6 queues all packets in a single batch before the first round. Mixes process
+  the queues and release pools in integer rounds, which can include a final idle round. It runs the teaching format’s packet
   processing and checks. The timing and sender uncertainty come from the configured model.
 * **Not present:** constant-time execution (JavaScript offers no timing guarantees at all),
   a directory authority, key rotation, epoch handling, packet-size negotiation, or any

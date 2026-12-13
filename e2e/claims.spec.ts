@@ -986,6 +986,9 @@ test('timing evidence separates simulator labels from modeled uncertainty and mi
   const panel = page.locator('#panel-timing');
   const out = panel.locator('#tc-out');
   await expect(out.getByRole('columnheader', { name: 'True sender (simulation)' })).toBeVisible();
+  await expect(panel.locator('#tc-status')).toHaveText(
+    '2 packets were queued at the first mixes before round 1. The scheduler ran for 4 rounds.'
+  );
   await expect(out.locator('caption')).toContainText('simulator annotation');
   await expect(out.locator('caption')).toContainText('summarize the modeled observer’s uncertainty');
   const packets = Number(await panel.getByLabel('Real messages each').inputValue());
@@ -1005,5 +1008,8 @@ test('timing evidence separates simulator labels from modeled uncertainty and mi
   await panel.getByRole('button', { name: 'Run the network' }).click();
   await expect(out.getByRole('heading', { name: 'No packets delivered' })).toBeVisible();
   await expect(out).toContainText('0 of 2 packets');
+  await expect(panel.locator('#tc-status')).toHaveText(
+    '2 packets were queued at the first mixes before round 1. The scheduler ran for 1 round.'
+  );
   await expect(out.locator('.meter')).toHaveCount(0);
 });
