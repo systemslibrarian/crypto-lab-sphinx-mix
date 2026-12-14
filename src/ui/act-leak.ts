@@ -165,7 +165,7 @@ export function renderLeak(root: HTMLElement): void {
       card.append(
         verdict('pass', [
           el('strong', { text: 'No run to count. ' }),
-          `After the identifier ${EXIT_MIX} holds ${BETA_LEN - 2 * KAPPA} bytes with nothing marking where padding stops and filler starts. Any of the ${MAX_HOPS} path lengths would look like this, so its best guess is 1 in ${MAX_HOPS}.`,
+          `After the identifier ${EXIT_MIX} holds ${BETA_LEN - 2 * KAPPA} bytes with nothing marking where padding stops and filler starts. This demonstration has no reading from this check. With all ${MAX_HOPS} lengths equally likely and no other evidence, a guess succeeds with probability 1 in ${MAX_HOPS}.`,
         ])
       );
     }
@@ -184,7 +184,7 @@ export function renderLeak(root: HTMLElement): void {
   trialCard.append(
     el('h3', { text: 'One packet is an anecdote' }),
     el('p', {
-      text: `Build ${TRIALS_PER_LENGTH} real packets at each path length from 1 to ${MAX_HOPS}, with each kind of padding, and let ${EXIT_MIX} commit to a path length for every one. Where the padding gives it a run of zeros it uses the run; where it does not, it has nothing better than a uniform guess, and makes one.`,
+      text: `Build ${TRIALS_PER_LENGTH} real packets at each path length from 1 to ${MAX_HOPS}, with each kind of padding, and let ${EXIT_MIX} commit to a path length for every one. The exercise uses a padding reading when this check produces one. Otherwise it draws a uniform guess. Equal numbers of packets at every length give a balanced comparison.`,
     }),
     el('div', { class: 'controls' }, [trialBtn]),
     trialStatus,
@@ -291,7 +291,7 @@ export function renderLeak(root: HTMLElement): void {
       Math.abs(z) <= 4
         ? verdict('pass', [
             el('strong', { text: 'Random padding: ' }),
-            `${randomHits} of ${total}, which is what guessing gives. The same packets, the same size, the same delivery — and the count is gone.`,
+            `${randomHits} of ${total}. This score is within four standard deviations of the classroom guessing model. The score alone cannot establish path-length privacy.`,
           ])
         : verdict('fail', [
             `Random padding: ${randomHits} of ${total} is more than four standard deviations from a 1-in-${MAX_HOPS} guess. That should happen about once in sixteen thousand runs — run it again, and report it if it repeats.`,
@@ -378,7 +378,7 @@ export function renderLeak(root: HTMLElement): void {
         text: 'The paper states the attack as a lower bound — the exit “observes (after XORing) where the first 1 bit after the identifier is” and “knows that the filler string starts there or earlier” — because the filler could begin with a zero by coincidence. This panel counts in whole κ-byte blocks, so a stray zero byte at the head of the filler never moves the answer; being wrong would take sixteen of them in a row.',
       }),
       el('p', {
-        text: 'Random padding closes this one leak — the exit mix can no longer read the path length. That is a different concern from payload tagging, which Sphinx answers separately with its wide-block payload (act 5). And the paper’s title says “partially” for a different reason still: Kuhn, Beck and Strufe re-prove their corrected security properties for only one protocol, as a demonstration, leaving the rest of the provably-secure onion-routing family unproven — the abstract’s “showing our improved properties for one protocol, thus partially fixing the family”. The original design is still what the other six acts build, because it is the paper this lab implements.',
+        text: 'Random padding removes the fixed padding marker examined in this panel. This exercise measures that particular reading and the specified guessing rule. Payload tagging is a separate concern discussed in act 5. And the paper’s title says “partially” for a different reason still: Kuhn, Beck and Strufe re-prove their corrected security properties for only one protocol, as a demonstration, leaving the rest of the provably-secure onion-routing family unproven — the abstract’s “showing our improved properties for one protocol, thus partially fixing the family”. The original design is still what the other six acts build, because it is the paper this lab implements.',
       }),
     ])
   );
