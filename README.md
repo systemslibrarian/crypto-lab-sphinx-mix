@@ -142,8 +142,11 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    hence can learn the length of the chosen path"). Build a real packet at any length from one
    to five, read the run off the decrypted block, then switch the padding to random bytes — the
    paper's fix — and watch the run disappear while delivery stays exactly as it was. A trial
-   run builds 100 packets in each mode: every length recovered under zero padding, a 1-in-5
-   guess under random. A second card runs the same paper's payload attack: one marked packet
+   builds 100 packets per mode, with equal numbers at each of the five path lengths. It reports
+   the observed correct readings or guesses, separately from successful deliveries. When the
+   padding check gives no reading, the exercise guesses uniformly. With no other evidence, the
+   guessing benchmark is 1 in 5. The observed score alone cannot establish path-length privacy.
+   A second card runs the same paper's payload attack: one marked packet
    among three, every MAC green, exactly one failed integrity check at the far end.
 
 Plus, on the page itself: a plain-language "what is a mix network" intro, a break-it-yourself
