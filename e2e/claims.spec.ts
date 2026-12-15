@@ -72,6 +72,7 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   const intro = page.getByRole('region', { name: 'What this is' });
   await expect(intro).toContainText('Individual bytes can still match after a wide-block change.');
   await expect(intro).toContainText('Passing those checks establishes format only.');
+  await expect(page.getByRole('complementary', { name: 'Why it matters' })).toContainText('This lesson uses its own teaching profile.');
 
   await openAct(page, /Build a path/, '#panel-build');
   const build = page.locator('#panel-build');
@@ -252,7 +253,9 @@ test.describe('the page tells the truth', () => {
     await expect(out.locator('.verdict-pass')).toHaveCount(0);
     await expect(next).toBeDisabled();
     await expect(page.locator('#build-back')).toBeDisabled();
-    await expect(page.locator('#build-progress')).toContainText('Message changed');
+    await expect(out).toHaveAttribute('role', 'status');
+    await expect(out).toContainText('Message changed. Build the packet to inspect its layers.');
+    await expect(page.locator('#build-msg')).toBeFocused();
     await page.locator('#build-run').click();
     await expect(next).toBeEnabled();
     await expect(page.locator('#build-progress')).toHaveText('Step 0 / 3');

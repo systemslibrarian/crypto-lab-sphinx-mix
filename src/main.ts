@@ -57,7 +57,7 @@ function hero(): HTMLElement {
       el('p', {
         class: 'cl-hero-why-text',
         text:
-          'Anonymity systems fail in a way encryption does not: every check can pass and the system can still expose you. Sphinx is the packet format Nym, Katzenpost and Loopix are built on, and knowing exactly where its guarantee stops is the difference between using it and trusting it.',
+          'A packet can pass every cryptographic check while its timing still gives an observer clues. Nym and Katzenpost use Sphinx-based formats, and the Loopix design uses a variant. This lesson uses its own teaching profile.',
       }),
     ]),
   ]);

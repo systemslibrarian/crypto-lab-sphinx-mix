@@ -84,7 +84,8 @@ export function renderBuild(root: HTMLElement): void {
     if (!build) {
       backBtn.disabled = true;
       nextBtn.disabled = true;
-      progress.textContent = 'Message changed. Build the packet to inspect its layers.';
+      progress.textContent = '';
+      out.append(el('p', { class: 'status-line', text: 'Message changed. Build the packet to inspect its layers.' }));
       return;
     }
     const b = build;

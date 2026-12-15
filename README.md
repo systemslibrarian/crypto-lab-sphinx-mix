@@ -28,10 +28,12 @@ that most explanations of anonymity systems blur:
 | Blinding-factor derivation `h_b` | **SHA-512**, reduced mod ℓ | FIPS 180-4 |
 | Packet format | **Sphinx** | Danezis & Goldberg, IEEE S&P 2009; [ePrint 2008/475](https://eprint.iacr.org/2008/475) |
 
-The Sphinx paper is a construction and a security proof, not a standards document; there is
-no RFC or external packet test vector for this lab’s teaching profile. It is nevertheless the live packet format behind
-**Nym**, **Katzenpost** and the **Loopix** design, all of which specify their own
-instantiation of the same construction.
+The Sphinx paper describes a construction and provides a security proof. This lab uses a
+teaching profile with primitive reference vectors and ordinary packet round trips.
+[Nym](https://nym.com/docs/network/mixnet-mode/traffic-flow) and
+[Katzenpost](https://katzenpost.network/docs/specs/sphinx/) use their own Sphinx-based
+formats. [Loopix §4.1.1](https://www.usenix.org/system/files/conference/usenixsecurity17/sec17-piotrowska.pdf#page=9)
+describes a variant with auxiliary routing information.
 
 The lab uses a 32-byte (256-bit) key for IETF ChaCha20. The original ChaCha design also
 specified 16-byte keys. See [RFC 8439 §2.3](https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3).
