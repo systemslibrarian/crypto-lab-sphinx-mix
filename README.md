@@ -4,7 +4,7 @@
 
 Peel a real Sphinx packet across three mixes — per-hop ristretto255 blinding, a header
 that never changes length, a LIONESS-protected payload — then watch one sender on a quiet
-network get traced end to end with every cryptographic check green.
+network leave zero uncertainty about the sender while every performed packet check passes.
 
 ---
 
@@ -132,8 +132,9 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    reports whether the decoded payload fits the expected format. A passing format
    check alone does not establish intact or authentic message bytes.
 6. **Timing correlation** — Run the whole mixnet. Start with one sender and immediate
-   forwarding: every check passes and an observer holding no keys traces every packet from end
-   to end. Change the sender count, cover traffic and pool threshold. Compare delivered and held
+   forwarding: every performed check passes and the reported sender entropy is zero.
+   That identifies the sender in the model. It leaves open which of that sender’s inputs
+   matches each output. Change the sender count, cover packets per real message and pool threshold. Compare delivered and held
    packets before comparing entropy, which is bounded by log₂(senders) for each delivery.
    The table labels true senders using simulator data and summarizes the modeled observer’s uncertainty.
    Each timing run keeps its own replay caches, separate from the Replay exercise.
@@ -172,7 +173,7 @@ depends on the traffic model, the mixing strategy, and the adversary’s observa
   and observer model. For example, [Loopix](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/piotrowska)
   combines brief independent message delays with cover traffic.
 * **There is only one plausible sender.** A mix format cannot manufacture an anonymity set.
-  A single-user deployment is fully traceable however correct the cryptography is.
+  Every modeled delivery then has the same known sender, regardless of packet checks.
 * **You need end-to-end authenticity from the format.** Sphinx deliberately does not provide
   it — see *What Can Go Wrong*.
 * **You want to build it from `X25519`.** The sender needs multiplication by an arbitrary
@@ -203,7 +204,9 @@ The threat model, and the places this construction has historically been got wro
 **The adversary exhibit 6 models.** A global passive observer: it sees every packet on every
 link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it
 knows each mix's flushing rule. The model gives the observer no mix private keys and assumes
-packet contents supply no links. This isolates timing and counts.
+packet contents supply no links. The calculation averages sender probabilities at each flush.
+It reports per-delivery sender uncertainty under that model and leaves open individual
+packet matches from the full set of observations.
 
 **Payload tagging is a subtle correlation channel with a long history in mix design.** It is
 the reason the payload gets a wide-block permutation rather than a stream cipher, and it is

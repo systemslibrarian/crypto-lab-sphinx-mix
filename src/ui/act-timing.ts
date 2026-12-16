@@ -4,8 +4,8 @@
  * Every packet here is a real Sphinx packet and every cryptographic check
  * really runs. The clock is simulated. With one sender and immediate
  * forwarding, an observer who cannot decrypt a single byte still traces every
- * packet end to end — because the anonymity set is one, and the packet format
- * has nothing whatever to say about that.
+ * packet's sender because there is only one candidate. Sender certainty
+ * is a different question from matching individual input and output packets.
  */
 import { button, clear, disclosure, el, kv, liveRegion, pill, slider, verdict } from './dom';
 import { network } from './state';
@@ -20,7 +20,7 @@ export function renderTiming(root: HTMLElement): void {
     el('h2', { text: 'Timing correlation' }),
     el('p', {
       text:
-        'Packet checks and fixed lengths describe the packet format. In this traffic model, an observer sees every link and knows the scheduling rule. The entropy calculation describes uncertainty about the sender of each delivered packet. Each run keeps its own replay caches, separate from the Replay exercise.',
+        'Packet checks and fixed lengths describe the packet format. In this traffic model, an observer sees every link and knows the scheduling rule. The entropy calculation tracks each delivered packet’s possible senders under the scheduler’s mixing rule. Each run keeps its own replay caches, separate from the Replay exercise.',
     })
   );
 
@@ -35,14 +35,14 @@ export function renderTiming(root: HTMLElement): void {
   });
   const perSender = slider(
     'tc-packets',
-    'Real messages each',
+    'Real messages per sender',
     { min: 1, max: 2, value: config.packetsPerSender },
     (v) => {
       config.packetsPerSender = v;
       retireResult();
     }
   );
-  const cover = slider('tc-cover', 'Cover packets each', { min: 0, max: 2, value: config.coverPerReal }, (v) => {
+  const cover = slider('tc-cover', 'Cover packets per real message', { min: 0, max: 2, value: config.coverPerReal }, (v) => {
     config.coverPerReal = v;
       retireResult();
   });
@@ -164,7 +164,7 @@ export function renderTiming(root: HTMLElement): void {
     }
 
     const ceiling = Math.log2(r.config.senders);
-    const traced = r.fullyTraced === r.delivered.length;
+    const allSendersCertain = r.fullyTraced === r.delivered.length;
 
     // --- the meter -------------------------------------------------------
     const meterCard = el('div', { class: 'card reveal' });
@@ -199,15 +199,15 @@ export function renderTiming(root: HTMLElement): void {
           ? pill('ok', 'ALL PERFORMED PACKET CHECKS PASSED')
           : pill('bad', 'A CRYPTOGRAPHIC CHECK FAILED'),
         ' ',
-        traced ? pill('bad', 'EVERY DELIVERED PACKET TRACED') : pill('ok', `${r.delivered.length - r.fullyTraced} PACKETS AMBIGUOUS`),
+        allSendersCertain ? pill('bad', 'SENDER CERTAIN FOR EVERY DELIVERY') : pill('ok', `${r.delivered.length - r.fullyTraced} DELIVERIES WITH UNCERTAIN SENDERS`),
       ])
     );
 
     meterCard.append(
-      traced
+      allSendersCertain
         ? verdict('alarm', [
-            el('strong', { text: 'Every delivered packet was traced end to end in this model. ' }),
-            'For each delivery the model assigns all sender probability to one person.',
+            el('strong', { text: 'The model identifies a sender for every delivery. ' }),
+            'Each delivery assigns all sender probability to one person. This measure leaves open which of that person’s messages produced a particular arrival.',
           ])
         : verdict('info', [
             `The geometric mean effective size is ${r.effectiveSetSize.toFixed(2)}. It is the number of equally likely senders that would give the displayed mean entropy. The table reports uncertainty for individual deliveries.`,
@@ -225,7 +225,7 @@ export function renderTiming(root: HTMLElement): void {
       })
     );
     const head = el('tr');
-    for (const h of ['Packet', 'True sender (simulation)', 'Route', 'H (bits)', 'Effective size (2^H)', 'Traced?']) {
+    for (const h of ['Packet', 'True sender (simulation)', 'Route', 'H (bits)', 'Effective size (2^H)', 'Sender certainty']) {
       head.append(el('th', { scope: 'col', text: h }));
     }
     table.append(el('thead', {}, [head]));
@@ -238,7 +238,7 @@ export function renderTiming(root: HTMLElement): void {
       tr.append(el('td', { text: d.route.join(' → ') }));
       tr.append(el('td', { class: 'num', text: h.toFixed(2) }));
       tr.append(el('td', { class: 'num', text: Math.pow(2, h).toFixed(2) }));
-      tr.append(el('td', {}, [h === 0 ? pill('bad', 'TRACED') : pill('ok', 'AMBIGUOUS')]));
+      tr.append(el('td', {}, [h === 0 ? pill('bad', 'CERTAIN') : pill('ok', 'UNCERTAIN')]));
       body.append(tr);
     });
     table.append(body);
@@ -253,7 +253,7 @@ export function renderTiming(root: HTMLElement): void {
     out.append(
       disclosure('How the entropy is computed, and what it does not model', [
         el('p', {
-          text: 'The adversary is a global passive observer: it sees every packet on every link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it knows each mix’s flushing rule. The model gives the observer no mix private keys and assumes the packet bytes supply no links. This assumption isolates timing and counts.',
+          text: 'The adversary is a global passive observer: it sees every packet on every link with a timestamp, including the sender-to-first-mix and last-mix-onward links, and it knows each mix’s flushing rule. The model gives the observer no mix private keys and assumes the packet bytes supply no links. The calculation averages sender probabilities at each flush. It leaves open what a full analysis of the observed routes could infer.',
         }),
         el('p', {
           text: 'A threshold mix in this model releases its t inputs in uniformly random order. Each output takes the average of the inputs’ sender distributions. H = −Σ p log₂ p measures uncertainty over those probabilities. See Serjantov and Danezis (PET 2002), Definition 2. The effective size 2^H can be fractional even when the number of possible senders is an integer.',

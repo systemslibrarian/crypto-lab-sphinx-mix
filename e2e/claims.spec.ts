@@ -475,7 +475,7 @@ test.describe('the page tells the truth', () => {
    *
    * "Sphinx provides bitwise unlinkability, hidden path position and tagging
    * resistance. It does NOT provide anonymity." The evidence fixture is act
-   * 6's one-sender preset: every check green, every packet traced.
+   * 6's one-sender preset: every check green, one possible sender per delivery.
    */
   test('NEG-1: one sender, immediate forwarding — all checks green, anonymity set 1', async ({ page }) => {
     await boot(page);
@@ -485,8 +485,8 @@ test.describe('the page tells the truth', () => {
     await expect(page.locator('#panel-timing .pill-ok').first()).toHaveText(
       'ALL PERFORMED PACKET CHECKS PASSED'
     );
-    await expect(page.locator('#panel-timing .pill-bad').first()).toHaveText('EVERY DELIVERED PACKET TRACED');
-    await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('traced end to end');
+    await expect(page.locator('#panel-timing .pill-bad').first()).toHaveText('SENDER CERTAIN FOR EVERY DELIVERY');
+    await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('identifies a sender for every delivery');
 
     const kvText = await page.locator('#panel-timing .kv').innerText();
     const h = floatFrom(kvText, /Mean entropy H\s*([\d.]+) bits/);
@@ -498,7 +498,7 @@ test.describe('the page tells the truth', () => {
     expect(effective).toBe(1);
     expect(senders).toBe(1);
 
-    // Every row in the observer's notebook is a traced packet, and each row's
+    // Every row has one modeled sender, and each row's
     // "candidates" cell must be 2 to the power of its own H cell.
     const rows = page.locator('#panel-timing tbody tr');
     const count = await rows.count();
@@ -508,12 +508,12 @@ test.describe('the page tells the truth', () => {
       const rowH = Number.parseFloat(cells[2]!);
       const rowCandidates = Number.parseFloat(cells[3]!);
       expectPowerOfTwoConsistent(rowCandidates, rowH, 2, 2);
-      expect(await rows.nth(i).locator('.pill-bad').innerText()).toBe('TRACED');
+      expect(await rows.nth(i).locator('.pill-bad').innerText()).toBe('CERTAIN');
     }
 
     // The page's prose claim and the fixture must agree.
     const claim = await page.locator('.callout-neg').innerText();
-    expect(claim).toContain('no anonymity in this traffic model');
+    expect(claim).toContain('Several packets can share that sender');
     expect(claim).toContain('0 bits');
   });
 
@@ -924,7 +924,7 @@ test('timing actions retain keyboard focus while a run is busy', async ({ page }
   await expect(run).toBeEnabled();
   await panel.getByLabel('Mix strategy').selectOption('pool');
   await panel.locator('#tc-threshold').fill('8');
-  await panel.getByLabel('Cover packets each').fill('2');
+  await panel.getByLabel('Cover packets per real message').fill('2');
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await run.focus();
   await page.keyboard.press('Enter');
@@ -938,7 +938,7 @@ test('timing actions retain keyboard focus while a run is busy', async ({ page }
   await expect(preset).toBeDisabled();
   await page.keyboard.press('Enter');
   await expect(panel.getByLabel('Senders')).toHaveValue('1');
-  await expect(panel.getByLabel('Cover packets each')).toHaveValue('2');
+  await expect(panel.getByLabel('Cover packets per real message')).toHaveValue('2');
   await expect(panel.locator('#tc-threshold')).toHaveValue('8');
   await expect(panel.locator('#tc-out').locator('.verdict-pass, .meter')).toHaveCount(0);
   await page.clock.resume();
@@ -958,7 +958,7 @@ test('timing results retire on edit and empty delivery has no entropy verdict', 
   const panel = page.locator('#panel-timing');
   const result = panel.locator('#tc-out');
   await expect(result.locator('.meter')).toBeVisible();
-  await expect(result).toContainText('EVERY DELIVERED PACKET TRACED');
+  await expect(result).toContainText('SENDER CERTAIN FOR EVERY DELIVERY');
   await panel.locator('#tc-preset-neg').click();
   await expect(result).toContainText('2 of 2 packets');
 
@@ -994,7 +994,7 @@ test('timing evidence separates simulator labels from modeled uncertainty and mi
   );
   await expect(out.locator('caption')).toContainText('simulator annotation');
   await expect(out.locator('caption')).toContainText('summarize the modeled observer’s uncertainty');
-  const packets = Number(await panel.getByLabel('Real messages each').inputValue());
+  const packets = Number(await panel.getByLabel('Real messages per sender').inputValue());
   expect(packets).toBe(2);
   await expect(out.locator('tbody tr')).toHaveCount(packets);
   for (const row of await out.locator('tbody tr').all()) {
@@ -1015,4 +1015,12 @@ test('timing evidence separates simulator labels from modeled uncertainty and mi
     '2 packets were queued at the first mixes before round 1. The scheduler ran for 1 round.'
   );
   await expect(out.locator('.meter')).toHaveCount(0);
+
+  await panel.getByLabel('Mix strategy').selectOption('immediate');
+  await panel.getByLabel('Cover packets per real message').fill('2');
+  await panel.getByRole('button', { name: 'Run the network' }).click();
+  await expect(out).toContainText('6 of 6 packets');
+  await expect(out.locator('tbody tr').filter({ hasText: '(cover)' })).toHaveCount(4);
+  await expect(out).toContainText('SENDER CERTAIN FOR EVERY DELIVERY');
+  await expect(out).toContainText('leaves open which of that person’s messages');
 });

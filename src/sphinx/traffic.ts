@@ -12,16 +12,14 @@
  * THE ADVERSARY. A global passive observer. It sees every packet on every
  * link, with a timestamp, including the sender-to-first-mix and
  * last-mix-to-recipient links. It knows each mix's flushing rule and
- * parameters. It does NOT hold any mix's private key, so -- because Sphinx
- * works -- it cannot link a mix's input bytes to its output bytes. Timing and
- * counting are all it has.
+ * parameters. It does NOT hold any mix's private key, and the model assumes packet bytes add no links. The
+ * estimator uses sender distributions and the scheduler's flush boundaries.
  *
  * THE METRIC. For each packet the adversary sees leave the network, it holds a
  * probability distribution over which sender emitted it. The anonymity-set
- * entropy is Shannon entropy of that distribution, H = -sum p log2 p, and the
- * effective anonymity set is 2^H. This is Serjantov and Danezis's measure
- * ("Towards an Information Theoretic Metric for Anonymity", PET 2002) and
- * Diaz et al.'s, from the same year.
+ * entropy is Shannon entropy of that distribution, H = -sum p log2 p.
+ * Serjantov and Danezis (PET 2002, Definition 2) give this measure in bits.
+ * The exhibit also reports 2^H, its equivalent count for equally likely senders.
  *
  * HOW IT IS COMPUTED -- exactly, not estimated. A threshold mix that holds t
  * packets and releases them in a uniformly random order gives every output the
@@ -33,8 +31,8 @@
  * dishonesty this lab is about: long-term intersection attacks across many
  * rounds, statistical disclosure, active attacks (n-1 flooding), packet-size
  * or protocol fingerprints outside the mixnet, and any adversary that can
- * inject or delay. This is a single-round lower bound on what a passive
- * observer learns; a real adversary learns at least this much.
+ * inject or delay. The reported marginals apply to this model. Individual
+ * input-to-output matches and a real observer's knowledge are separate questions.
  */
 import { createNetwork, nodeRef, type MixNetwork } from './network';
 import { processPacket, type MixNode } from './mix';
@@ -50,7 +48,7 @@ export interface TrafficConfig {
   senders: number;
   /** Real messages each sender emits. */
   packetsPerSender: number;
-  /** Indistinguishable loop packets each sender emits per real packet. */
+  /** Extra model packets emitted per real packet. The simulation records their cover label. */
   coverPerReal: number;
   strategy: MixStrategy;
   /** Packets a pool mix holds before it flushes. Ignored when immediate. */
@@ -97,7 +95,7 @@ export interface TrafficResult {
   meanEntropyBits: number;
   /** The worst case -- the packet the adversary is most certain about. */
   minEntropyBits: number;
-  /** 2^meanEntropy: how many senders the observer effectively cannot rule out. */
+  /** 2^meanEntropy: effective count giving the same entropy if senders were equally likely. */
   effectiveSetSize: number;
   /** Delivered packets whose posterior is a point mass. */
   fullyTraced: number;

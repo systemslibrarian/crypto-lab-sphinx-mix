@@ -49,7 +49,7 @@ function hero(): HTMLElement {
       el('p', {
         class: 'cl-hero-desc',
         text:
-          'Peel a real Sphinx packet across three mixes — per-hop ristretto255 blinding, a header that never changes length, a LIONESS-protected payload — then watch one sender on a quiet network get traced end to end with every cryptographic check green.',
+          'Peel a real Sphinx packet across three mixes — per-hop ristretto255 blinding, a header that never changes length, a LIONESS-protected payload — then see how a one-sender network gives zero sender uncertainty while every performed packet check passes.',
       }),
     ]),
     el('aside', { class: 'cl-hero-why', 'aria-label': 'Why it matters' }, [
@@ -117,7 +117,7 @@ function negativeClaim(): HTMLElement {
     el('a', { href: 'https://doi.org/10.56553/popets-2024-0140', text: 'Read the 2024 Sphinx security analysis' }),
     el('p', {
       text:
-        'The evidence is act 6’s first preset: one sender, immediate forwarding. Every MAC verifies and the packet diagnostics pass — and the anonymity-set entropy is exactly 0 bits, so an observer holding no keys traces every packet from end to end. Passing packet checks, yet no anonymity in this traffic model.',
+        'The evidence is act 6’s first preset: one sender, immediate forwarding. All performed packet checks pass. Each modeled sender distribution has entropy 0 bits because there is only one possible sender. The entropy here measures sender uncertainty. Several packets can share that sender.',
     }),
   ]);
 }

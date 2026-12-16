@@ -941,7 +941,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // it only paints once they exist -- not on a timeout.
   await openTab(page, /Timing correlation/, '#panel-timing');
   await expect(page.locator('#panel-timing .meter')).toBeVisible({ timeout: 90_000 });
-  await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('traced end to end');
+  await expect(page.locator('#panel-timing .verdict-alarm')).toContainText('identifies a sender for every delivery');
   await expect(page.locator('#panel-timing .pill-ok').first()).toContainText('ALL PERFORMED PACKET CHECKS PASSED');
   await scanAt('Timing: one sender, immediate forwarding — all green and fully traced');
 

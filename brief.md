@@ -21,7 +21,7 @@ Tagging — two different failures, and the difference is the lesson.
 Mutate a header byte: the next hop's HMAC fails and the packet dies there. HMAC_FAIL. Hop-by-hop integrity, checked by the network.
 The header check does not cover the payload. The exit separately checks payload size, the 16-byte zero prefix and the declared message length. These checks establish whether the recovered bytes have the expected structure. End-to-end authenticity requires a separate authenticator under an appropriate key.
 The lesson contrasts the hop-by-hop routing-block check with the exit’s payload format checks. Any tagging-resistance result depends on the construction and adversary model.
-Timing correlation — the climax. Run the mixnet with one sender. Input and output correlate trivially; the anonymity set is 1 and every packet is traceable end to end despite every cryptographic check passing. Add senders, add cover traffic, switch from immediate forwarding to a pool mix with delays, and watch an anonymity-set entropy meter climb.
+Timing correlation. With one sender, every delivery has zero modeled sender uncertainty even when every performed packet check passes. The entropy measures possible senders for each delivery. An individual input-to-output packet match is a separate question. Compare delivered and held packets when changing the sender count, cover packets per real message and pool threshold.
 
 Negative claim (NEG-1). The packet length is fixed across the five supported route lengths. This rules out distinguishing those lengths by the packet size alone. The original zero-padding rule can still disclose route length to the exit, and traffic timing remains visible in the observer model. The sample’s diffusion and format checks do not establish anonymity or transfer a published proof to this teaching profile.
 
@@ -29,4 +29,4 @@ Failure codes. HMAC_FAIL · REPLAY_DETECTED · PATH_TOO_LONG · MALFORMED_HEADER
 
 Repo description.
 
-Browser demo: a Sphinx packet peeled across three mixes with real per-hop blinding and a header that never changes length — then one sender on a quiet network gets traced end to end with every cryptographic check green.
+Browser demo: a Sphinx packet peeled across three mixes with real per-hop blinding and a header that never changes length — then a one-sender network has zero modeled sender uncertainty while every performed packet check passes.
