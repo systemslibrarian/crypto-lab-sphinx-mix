@@ -443,7 +443,7 @@ test.describe('the page tells the truth', () => {
     expect(await tagCount()).toBe(0);
   });
 
-  test('a payload flip is caught by nobody on the path and destroys the payload', async ({ page }) => {
+  test('the sample payload change passes routing checks and fails the exit format check', async ({ page }) => {
     await boot(page);
     await openAct(page, /Tagging/, '#panel-tagging');
     const rows = await page.locator('#panel-tagging table').innerText();
@@ -452,7 +452,7 @@ test.describe('the page tells the truth', () => {
     expect(rows).toContain('Detected on the path');
     const payloadCard = page.locator('#panel-tagging .grid2 > div').nth(1);
     await expect(payloadCard.locator('.verdict-alarm')).toContainText('Every mix accepted it');
-    await expect(payloadCard.locator('.verdict-fail')).toContainText('irrecoverable');
+    await expect(payloadCard.locator('.verdict-fail')).toContainText('Payload format rejected');
 
     // Independent re-derivation: the page says one bit was flipped and prints
     // how many plaintext bits changed. Under a wide-block permutation that must

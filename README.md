@@ -127,9 +127,10 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    what a stateless mix would allow. The disclosure explains why the tag is over the shared
    secret rather than over the packet bytes.
 5. **Tagging** — Flip one byte of the header and one byte of the payload, side by side.
-   The header flip dies at the next hop with `HMAC_FAIL`; the payload flip is caught by
-   nobody, forwarded normally through every remaining hop, and arrives irrecoverable. A
-   comparison table puts the two outcomes against an untouched control.
+   The header flip in the sample triggers `HMAC_FAIL` at the next hop. The route can
+   forward the payload change because header MACs cover the routing block. The exit
+   reports whether the decoded payload fits the expected format. A passing format
+   check alone does not establish intact or authentic message bytes.
 6. **Timing correlation** — Run the whole mixnet. Start with one sender and immediate
    forwarding: every check passes and an observer holding no keys traces every packet from end
    to end. Change the sender count, cover traffic and pool threshold. Compare delivered and held

@@ -14,10 +14,17 @@ import { createPacket, type PacketBuild } from '../sphinx/packet';
 import { tamperedCopy } from './tamper';
 import { hammingDistance, randomBytes } from '../sphinx/bytes';
 import { FAILURE_TEXT } from '../sphinx/errors';
+import type { UnpackResult } from '../sphinx/payload';
 import { BETA_LEN, KAPPA, PAYLOAD_LEN } from '../sphinx/params';
 
 const PATH = ['Mix A', 'Mix B', 'Mix C'] as const;
 const MESSAGE = 'meet at the docks at nine';
+
+/** Report only what the recipient's structural check established. */
+export function payloadFormatStatus(unpacked: UnpackResult | undefined): string {
+  if (!unpacked) return 'not reached';
+  return unpacked.intact ? 'format accepted' : 'format rejected';
+}
 
 export function renderTagging(root: HTMLElement): void {
   clear(root);
@@ -130,9 +137,9 @@ export function renderTagging(root: HTMLElement): void {
       const damage = hammingDistance(exit.payloadOut!, built.plaintext);
       card.append(
         arrived.unpacked.intact
-          ? verdict('pass', ['The payload arrived intact.'])
+          ? verdict('info', ['The payload passed the format checks. The check does not establish original message bytes or authenticity.'])
           : verdict('fail', [
-              el('strong', { text: 'The payload arrived irrecoverable. ' }),
+              el('strong', { text: 'Payload format rejected. ' }),
               arrived.unpacked.detail,
             ])
       );
@@ -143,7 +150,7 @@ export function renderTagging(root: HTMLElement): void {
             `${damage} of ${PAYLOAD_LEN * 8} (${((damage / (PAYLOAD_LEN * 8)) * 100).toFixed(1)}%)`,
           ],
           ['Bits the attacker flipped', '1'],
-          ['Message recovered', arrived.unpacked.message ? 'yes' : 'no'],
+          ['Decoded message available', arrived.unpacked.message === null ? 'no' : 'yes'],
         ])
       );
       card.append(el('h4', { text: 'What the recipient unwrapped (first 96 bytes)' }));
@@ -176,11 +183,11 @@ export function renderTagging(root: HTMLElement): void {
       ['Mixes that accepted it', (o) => `${o.traces.filter((t) => t.macOk).length} of ${PATH.length}`],
       ['Detected on the path', (o) => (o.failure ? `yes — ${o.failure.code}` : 'no')],
       ['Delivered to the recipient', (o) => (o.delivered ? 'yes' : 'no')],
+      ['Payload format at the exit', (o) => payloadFormatStatus(o.delivered?.unpacked)],
       [
-        'Payload usable',
-        (o) => (o.delivered ? (o.delivered.unpacked.intact ? 'yes' : 'no — corrupted') : 'n/a'),
+        'Where a check reported a problem',
+        (o) => o.failure ? 'on the path' : o.delivered?.unpacked.intact === false ? 'at the exit' : 'no problem reported',
       ],
-      ['Who caught it', (o) => (o.failure ? 'the network' : o.delivered?.unpacked.intact ? 'nothing to catch' : 'the recipient, and only as corruption')],
     ];
     for (const [label, get] of rows) {
       const tr = el('tr');
