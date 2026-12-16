@@ -32,7 +32,7 @@ export function renderPeel(root: HTMLElement): void {
   clear(root);
   let packet: SphinxPacket | null = null;
   let latest: MixResult | null = null;
-  let expectedIdentifier: Uint8Array;
+  let expectedIdentifier: Uint8Array | null = null;
   let hop = -1;
 
   root.append(
@@ -58,11 +58,17 @@ export function renderPeel(root: HTMLElement): void {
   const stepBtn = controls.querySelector<HTMLButtonElement>('#peel-step')!;
 
   function reset(): void {
-    expectedIdentifier = randomBytes(KAPPA);
-    const built = createPacket(pathOf(network, PATH), SAMPLE_BYTES, expectedIdentifier);
-    packet = clonePacket(built.packet);
     latest = null;
     hop = -1;
+    try {
+      const identifier = randomBytes(KAPPA);
+      const built = createPacket(pathOf(network, PATH), SAMPLE_BYTES, identifier);
+      packet = clonePacket(built.packet);
+      expectedIdentifier = identifier;
+    } catch {
+      packet = null;
+      expectedIdentifier = null;
+    }
     render();
   }
 
@@ -79,8 +85,13 @@ export function renderPeel(root: HTMLElement): void {
 
   function render(): void {
     clear(out);
-    progress.textContent = hop < 0 ? 'At the sender — no hop taken yet' : `Hop ${hop + 1} / ${PATH.length}`;
     stepBtn.disabled = !packet || hop >= PATH.length - 1;
+    if (!expectedIdentifier) {
+      progress.textContent = '';
+      out.append(verdict('fail', ['Could not build a fresh sample. Try New packet again.']));
+      return;
+    }
+    progress.textContent = hop < 0 ? 'At the sender — no hop taken yet' : `Hop ${hop + 1} / ${PATH.length}`;
 
     const row = el('div', { class: 'hoprow' });
     PATH.forEach((name, i) => {

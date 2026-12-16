@@ -1,0 +1,69 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = crypto.getRandomValues.bind(crypto);
+    let unavailable = false;
+    window.addEventListener('stop-classroom-randomness', () => { unavailable = true; });
+    crypto.getRandomValues = (...args) => {
+      if (unavailable) throw new Error('Classroom randomness unavailable');
+      return original(...args);
+    };
+    window.addEventListener('resume-classroom-randomness', () => { unavailable = false; });
+  });
+  await page.setViewportSize({ width: 380, height: 850 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+});
+
+test('Build retires old layers when a fresh packet cannot be built', async ({ page }) => {
+  const out = page.locator('#build-out');
+  const next = page.locator('#build-next');
+  const build = page.locator('#build-run');
+  await page.locator('#build-msg').fill('Café\n🔒');
+  await build.click();
+  for (let step = 0; step < 3; step += 1) await next.click();
+  await expect(out).toContainText('Header complete');
+  await expect(out).toContainText('10 UTF-8 bytes');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('stop-classroom-randomness')));
+  await build.click();
+  await expect(out).toContainText('Could not build a fresh packet');
+  await expect(out).not.toContainText('Header complete');
+  await expect(build).toBeFocused();
+  await expect(next).toBeDisabled();
+  await expect(page.locator('#build-back')).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-classroom-randomness')));
+  const scan = await new AxeBuilder({ page }).include('#build-out')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await page.keyboard.press('Enter');
+  await expect(next).toBeEnabled();
+  await expect(page.locator('#build-progress')).toHaveText('Step 0 / 3');
+});
+
+test('Peel retires old delivery evidence and permits a retry', async ({ page }) => {
+  await page.getByRole('tab', { name: /Peel/ }).click();
+  const out = page.locator('#peel-out');
+  const next = page.locator('#peel-step');
+  const fresh = page.locator('#peel-new');
+  for (let step = 0; step < 3; step += 1) await next.click();
+  await expect(out).toContainText('Routing completed at the exit');
+  await expect(out).toContainText('all 17 message bytes match this sample');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('stop-classroom-randomness')));
+  await fresh.click();
+  await expect(out).toContainText('Could not build a fresh sample');
+  await expect(out).not.toContainText('Expected delivery identifier');
+  await expect(out).not.toContainText('Routing completed at the exit');
+  await expect(next).toBeDisabled();
+  await expect(fresh).toBeFocused();
+
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-classroom-randomness')));
+  await page.keyboard.press('Enter');
+  await expect(next).toBeEnabled();
+  await expect(out).toContainText('Expected delivery identifier');
+  await expect(page.locator('#peel-progress')).toHaveText('At the sender — no hop taken yet');
+});

@@ -55,10 +55,16 @@ export function renderBuild(root: HTMLElement): void {
   const nextBtn = controls.querySelector<HTMLButtonElement>('#build-next')!;
 
   function rebuild(): void {
-    const path = pathOf(network, PATH);
-    build = createPacket(path, new TextEncoder().encode(msgInput.value), randomBytes(KAPPA));
-    builtMessage = msgInput.value;
     step = 0;
+    try {
+      const path = pathOf(network, PATH);
+      build = createPacket(path, new TextEncoder().encode(msgInput.value), randomBytes(KAPPA));
+    } catch {
+      build = null;
+      render('Could not build a fresh packet. Try Build the packet again.');
+      return;
+    }
+    builtMessage = msgInput.value;
     render();
   }
 
@@ -81,13 +87,15 @@ export function renderBuild(root: HTMLElement): void {
     }
   }
 
-  function render(): void {
+  function render(buildError?: string): void {
     clear(out);
     if (!build) {
       backBtn.disabled = true;
       nextBtn.disabled = true;
       progress.textContent = '';
-      out.append(el('p', { class: 'status-line', text: 'Message changed. Build the packet to inspect its layers.' }));
+      out.append(buildError
+        ? verdict('fail', [buildError])
+        : el('p', { class: 'status-line', text: 'Message changed. Build the packet to inspect its layers.' }));
       return;
     }
     const b = build;
