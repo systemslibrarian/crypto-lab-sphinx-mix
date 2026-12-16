@@ -40,6 +40,11 @@ test('Build preserves keyboard focus at both ends of the layer walkthrough', asy
   await boot(page);
   await openAct(page, /Build a path/, '#panel-build');
   const build = page.locator('#panel-build');
+  const message = 'Café\n🔐';
+  const input = build.getByRole('textbox', { name: 'Message', exact: true });
+  await input.fill(message);
+  await expect(input).toHaveValue(message);
+  await build.getByRole('button', { name: 'Build the packet' }).press('Enter');
   const next = build.getByRole('button', { name: /Next/ });
   const back = build.getByRole('button', { name: /Back/ });
   await next.focus();
@@ -48,6 +53,7 @@ test('Build preserves keyboard focus at both ends of the layer walkthrough', asy
   const result = build.getByRole('heading', { name: 'Header complete' });
   await expect(result).toBeFocused();
   await expect(result).toBeInViewport();
+  await expect(build.getByText(`${Buffer.byteLength(message, 'utf8')} UTF-8 bytes`, { exact: true })).toBeVisible();
 
   await back.focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');

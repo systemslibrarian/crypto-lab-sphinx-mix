@@ -30,16 +30,18 @@ export function renderBuild(root: HTMLElement): void {
   );
 
   const controls = el('div', { class: 'controls' });
-  const msgInput = el('input', {
-    type: 'text',
+  const msgInput = el('textarea', {
     id: 'build-msg',
-    value: 'the pool flushes at midnight',
+    rows: 2,
+    text: 'the pool flushes at midnight',
     maxlength: 64,
-  }) as HTMLInputElement;
+    'aria-describedby': 'build-msg-note',
+  });
   controls.append(
     el('div', { class: 'field' }, [
       el('label', { for: 'build-msg', text: 'Message' }),
       msgInput,
+      el('p', { id: 'build-msg-note', class: 'status-line', text: 'Line breaks are included as LF bytes.' }),
     ]),
     button('Build the packet', () => rebuild(), { class: 'btn btn-primary', id: 'build-run' }),
     button('‹ Back', () => setStep(step - 1), { class: 'btn', id: 'build-back' }),
@@ -190,6 +192,7 @@ export function renderBuild(root: HTMLElement): void {
         kv([
           ['α₀ (group element)', toHex(b.packet.header.alpha)],
           ['γ₀ (MAC, 16 B)', toHex(b.packet.header.gamma)],
+          ['Message in the payload', `${new DataView(b.plaintext.buffer, b.plaintext.byteOffset, b.plaintext.length).getUint16(KAPPA)} UTF-8 bytes`],
           ['Total on the wire', `${HEADER_LEN + PAYLOAD_LEN} bytes`],
         ])
       );
