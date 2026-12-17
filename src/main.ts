@@ -112,7 +112,7 @@ function negativeClaim(): HTMLElement {
     }),
     el('p', {
       text:
-        'Act 7 illustrates two published limits of the original design. The exit may learn the path length from its zero padding, and delivery can still fail when a payload is corrupted (Kuhn, Beck and Strufe, arXiv:1910.13772).',
+        'Act 7 illustrates two published limits of the original design. With zero padding the exit learns the path length by counting the zeros, and delivery can still fail when a payload is corrupted (Kuhn, Beck and Strufe, arXiv:1910.13772).',
     }),
     el('a', { href: 'https://doi.org/10.56553/popets-2024-0140', text: 'Read the 2024 Sphinx security analysis' }),
     el('p', {

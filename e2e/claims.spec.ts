@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './gate';
 
 /**
  * The claims suite: does the page tell the truth?
@@ -252,6 +253,9 @@ test.describe('the page tells the truth', () => {
     await expect(sizes).toContainText('224-byte header');
     await expect(sizes).toContainText('At a forwarding hop');
     await expect(sizes).toContainText('the END marker and delivery ID');
+    // The step cards fade in (.reveal, 0.22s). Scanning mid-fade samples a
+    // colour no reader sees settled (2.8-3.9:1 here); scan the end state.
+    await settle(page);
     const scan = await new AxeBuilder({ page }).include('#panel-build')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(scan.violations).toEqual([]);
@@ -628,6 +632,9 @@ test.describe('the page tells the truth', () => {
    * with zeros, so the last mix can tell exactly, and the length of the run
    * is the path length (Kuhn, Beck and Strufe, arXiv:1910.13772, §IV-A). The
    * sentence must not come back, on any act, and the correction must be there.
+   * c984e9d reworded act 3 (the leak is still named, against new phrases
+   * below); bff7d18 had softened the callout to "may learn", which understates
+   * a leak the code makes certain, so the page now says "learns".
    */
   test('no act denies the padding leak, and act 3 names it', async ({ page }) => {
     await boot(page);
@@ -644,13 +651,18 @@ test.describe('the page tells the truth', () => {
       expect(text, panel).not.toMatch(/no way to tell/i);
       expect(text, panel).not.toMatch(/cannot tell (which|where|the padding)/i);
     }
+    // Act 3 must say both halves: THIS panel pads with zeros, and the zero
+    // boundary reveals the route length to the exit. Either half alone would
+    // let the page imply the leak belongs to some other design.
     const length = await page.locator('#panel-length').innerText();
-    expect(length).toMatch(/the padding is all zeros/);
-    expect(length).toMatch(/work out how many hops/);
+    expect(length).toMatch(/uses the original paper's zero-padding rule in this panel/);
+    expect(length).toMatch(/zero-padding boundary can reveal the route length to the exit/);
     expect(length).toContain('arXiv:1910.13772');
-    // The negative-claim box qualifies "hidden path position" the same way.
+    // The negative-claim box states it as a certainty, not a possibility:
+    // under zero padding the exit always recovers the length (pathleak.ts).
     const neg = await page.locator('.callout-neg').innerText();
-    expect(neg).toMatch(/last mix can count its zero padding/);
+    expect(neg).toMatch(/With zero padding the exit learns the path length/);
+    expect(neg).not.toMatch(/exit may learn/);
   });
 
   /**
