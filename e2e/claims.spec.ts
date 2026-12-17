@@ -77,6 +77,10 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
     .toHaveAttribute('href', 'https://doi.org/10.56553/popets-2024-0140');
   await expect(scope).toContainText('under Gap Diffie–Hellman');
   const intro = page.getByRole('region', { name: 'What this is' });
+  await expect(intro).toContainText('the source and destination in exposed network headers');
+  await expect(intro).toContainText('On the sender-to-first-mix link, the visible destination is the first relay.');
+  await expect(intro.getByRole('link', { name: 'IETF privacy considerations for traffic analysis' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc6973.html#section-5.1.1');
   await expect(intro).toContainText('Individual bytes can still match after a wide-block change.');
   await expect(intro).toContainText('Passing those checks establishes format only.');
   await expect(page.getByRole('complementary', { name: 'Why it matters' })).toContainText('This lesson uses its own teaching profile.');
@@ -124,6 +128,7 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
       .toHaveAccessibleName(`Routing block composition at the last hop: ${176 - filler} bytes of instructions and padding, ${filler} bytes of filler, of 176 total`);
   }
   const scan = await new AxeBuilder({ page }).include('.callout-neg')
+    .include('.intro')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
   const lengthScan = await new AxeBuilder({ page }).include('#panel-length')

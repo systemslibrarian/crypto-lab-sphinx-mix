@@ -68,13 +68,16 @@ function intro(): HTMLElement {
   wrap.append(
     el('div', { class: 'card' }, [
       el('h2', { text: 'What is a mix network?' }),
+      el('p', {}, [
+        'An observer on a network link can see packet timing and the source and destination in exposed network headers even when the message is encrypted. On the sender-to-first-mix link, the visible destination is the first relay. ',
+        el('a', {
+          href: 'https://www.rfc-editor.org/rfc/rfc6973.html#section-5.1.1',
+          text: 'IETF privacy considerations for traffic analysis',
+        }),
+      ]),
       el('p', {
         text:
-          'Encryption hides what you said. It does not hide that you said it, or to whom. Anyone watching the wire sees your address on every packet — and for most of the things people need privacy for, that metadata is the sensitive part.',
-      }),
-      el('p', {
-        text:
-          'A mix network answers that by routing each message through several relays, called mixes, each of which peels off one layer of encryption and forwards the result. On a multi-hop route, each relay reads its own routing instruction. The exit recognises the delivery instruction. A fixed-size header and a different secret at each hop protect the route. The header MAC covers the routing block. On delivery, the recipient checks for the 16-byte zero prefix and valid payload format. Passing those checks establishes format only.',
+          'A mix network uses relays, called mixes, to make it harder to link the sender’s traffic to the eventual delivery. On a multi-hop route, each relay peels off one layer of encryption and reads its own routing instruction. The exit recognises the delivery instruction. A fixed-size header and a different secret at each hop protect the route. The header MAC covers the routing block. On delivery, the recipient checks for the 16-byte zero prefix and valid payload format. Passing those checks establishes format only.',
       }),
       el('p', {
         text:
