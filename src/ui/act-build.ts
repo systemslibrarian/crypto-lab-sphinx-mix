@@ -10,6 +10,7 @@ import { network } from './state';
 import { pathOf } from '../sphinx/network';
 import { createPacket, type PacketBuild } from '../sphinx/packet';
 import { tailPadLength } from '../sphinx/header';
+import { MAX_MESSAGE_LEN } from '../sphinx/payload';
 import { randomBytes, toHex } from '../sphinx/bytes';
 import { ALPHA_LEN, BETA_LEN, GAMMA_LEN, HEADER_LEN, KAPPA, MAX_HOPS, PAYLOAD_LEN } from '../sphinx/params';
 
@@ -34,14 +35,15 @@ export function renderBuild(root: HTMLElement): void {
     id: 'build-msg',
     rows: 2,
     text: 'the pool flushes at midnight',
-    maxlength: 64,
     'aria-describedby': 'build-msg-note',
   });
+  const encoder = new TextEncoder();
+  const messageNote = el('p', { id: 'build-msg-note', class: 'status-line' });
   controls.append(
     el('div', { class: 'field' }, [
       el('label', { for: 'build-msg', text: 'Message' }),
       msgInput,
-      el('p', { id: 'build-msg-note', class: 'status-line', text: 'Line breaks are included as LF bytes.' }),
+      messageNote,
     ]),
     button('Build the packet', () => rebuild(), { class: 'btn btn-primary', id: 'build-run' }),
     button('‹ Back', () => setStep(step - 1), { class: 'btn', id: 'build-back' }),
@@ -54,11 +56,23 @@ export function renderBuild(root: HTMLElement): void {
   const backBtn = controls.querySelector<HTMLButtonElement>('#build-back')!;
   const nextBtn = controls.querySelector<HTMLButtonElement>('#build-next')!;
 
+  function updateMessageNote(): void {
+    const length = encoder.encode(msgInput.value).length;
+    msgInput.setAttribute('aria-invalid', String(length > MAX_MESSAGE_LEN));
+    messageNote.textContent = `${length} of ${MAX_MESSAGE_LEN} UTF-8 bytes. Line breaks are included as LF bytes.`;
+  }
+
   function rebuild(): void {
     step = 0;
+    const messageBytes = encoder.encode(msgInput.value);
+    if (messageBytes.length > MAX_MESSAGE_LEN) {
+      build = null;
+      render(`The message is ${messageBytes.length} UTF-8 bytes. Shorten it to at most ${MAX_MESSAGE_LEN} bytes, then build again.`);
+      return;
+    }
     try {
       const path = pathOf(network, PATH);
-      build = createPacket(path, new TextEncoder().encode(msgInput.value), randomBytes(KAPPA));
+      build = createPacket(path, messageBytes, randomBytes(KAPPA));
     } catch {
       build = null;
       render('Could not build a fresh packet. Try Build the packet again.');
@@ -69,7 +83,8 @@ export function renderBuild(root: HTMLElement): void {
   }
 
   msgInput.addEventListener('input', () => {
-    if (!build || msgInput.value === builtMessage) return;
+    updateMessageNote();
+    if (build && msgInput.value === builtMessage) return;
     build = null;
     step = 0;
     render();
@@ -217,6 +232,7 @@ export function renderBuild(root: HTMLElement): void {
     }
   }
 
+  updateMessageNote();
   rebuild();
 }
 

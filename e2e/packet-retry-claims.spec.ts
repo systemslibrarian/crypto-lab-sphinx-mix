@@ -67,3 +67,36 @@ test('Peel retires old delivery evidence and permits a retry', async ({ page }) 
   await expect(out).toContainText('Expected delivery identifier');
   await expect(page.locator('#peel-progress')).toHaveText('At the sender — no hop taken yet');
 });
+
+test('Build preserves the message and enforces the packet’s UTF-8 byte limit', async ({ page }) => {
+  const message = page.getByRole('textbox', { name: 'Message' });
+  const build = page.locator('#build-run');
+  const next = page.locator('#build-next');
+  const output = page.locator('#build-out');
+  const exact = 'é'.repeat(503);
+
+  await message.fill(exact);
+  await expect(page.locator('#build-msg-note')).toContainText('1006 of 1006 UTF-8 bytes');
+  await build.click();
+  for (let step = 0; step < 3; step += 1) await next.click();
+  await expect(output).toContainText('1006 UTF-8 bytes');
+
+  await message.press('End');
+  await message.pressSequentially('x');
+  await build.click();
+  await expect(message).toHaveValue(exact + 'x');
+  await expect(message).toHaveAttribute('aria-invalid', 'true');
+  await expect(output).toContainText('The message is 1007 UTF-8 bytes');
+  await expect(output).not.toContainText('Header complete');
+  await expect(next).toBeDisabled();
+
+  const scan = await new AxeBuilder({ page }).include('#build-msg-note').include('#build-out')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await message.fill('');
+  await expect(message).toHaveAttribute('aria-invalid', 'false');
+  await build.click();
+  for (let step = 0; step < 3; step += 1) await next.click();
+  await expect(output).toContainText('0 UTF-8 bytes');
+});

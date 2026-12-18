@@ -187,7 +187,7 @@ depends on the traffic model, the mixing strategy, and the adversary’s observa
 
 **<https://systemslibrarian.github.io/crypto-lab-sphinx-mix/>**
 
-Everything runs client-side. You can build a packet from a message you type, step it hop by
+Everything runs client-side. Build accepts up to 1,006 UTF-8 bytes and keeps oversized input in the editor so you can shorten it. You can step a built packet hop by
 hop and read the shared secret each mix derives, drive the path length from one to five and
 watch the header refuse to change size, replay a packet into a `REPLAY_DETECTED`, flip
 individual bytes of the header and the payload and compare what happens, run a mixnet
