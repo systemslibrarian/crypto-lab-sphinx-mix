@@ -20,9 +20,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = 'd3f3b4cd0f3a6c2d6142a2886de1ffe94ad4f880' ]]
+          [[ "$(git rev-parse HEAD^)" = 'b341421609eef3dd33b26e4119d215e4bcef8fe3' ]]
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = 'adf151c3f691e2b7105b7b7969a6231b1a3d3e54ff4055c22edbc90758ac6076'
+          test "$source" = '37d7195203516596079b000c5ee36f65c9feef08fb74b09f253000aa5f83cd7f'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24.24.0

@@ -292,7 +292,7 @@ test.describe('the page tells the truth', () => {
     await expect(out.locator('.verdict-pass')).toHaveCount(0);
     await expect(next).toBeDisabled();
     await expect(page.locator('#build-back')).toBeDisabled();
-    await expect(out).toHaveAttribute('role', 'status');
+    await expect(page.locator('#build-progress')).toHaveAttribute('role', 'status');
     await expect(page.locator('#build-progress')).toContainText('Message changed. Build the packet to inspect its layers.');
     await expect(page.locator('#build-msg')).toBeFocused();
     await page.locator('#build-run').click();
