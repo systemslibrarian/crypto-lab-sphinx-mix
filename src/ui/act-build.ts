@@ -49,8 +49,8 @@ export function renderBuild(root: HTMLElement): void {
     button('‹ Back', () => setStep(step - 1), { class: 'btn', id: 'build-back' }),
     button('Next ›', () => setStep(step + 1), { class: 'btn', id: 'build-next' })
   );
-  const progress = el('p', { class: 'status-line', id: 'build-progress' });
-  const out = liveRegion('build-out');
+  const progress = liveRegion('build-progress', 'status-line');
+  const out = el('div', { id: 'build-out' });
   root.append(controls, progress, out);
 
   const backBtn = controls.querySelector<HTMLButtonElement>('#build-back')!;
@@ -68,6 +68,7 @@ export function renderBuild(root: HTMLElement): void {
     if (messageBytes.length > MAX_MESSAGE_LEN) {
       build = null;
       render(`The message is ${messageBytes.length} UTF-8 bytes. Shorten it to at most ${MAX_MESSAGE_LEN} bytes, then build again.`);
+      msgInput.focus();
       return;
     }
     try {
@@ -107,8 +108,7 @@ export function renderBuild(root: HTMLElement): void {
     if (!build) {
       backBtn.disabled = true;
       nextBtn.disabled = true;
-      progress.textContent = '';
-      out.append(buildError
+      progress.replaceChildren(buildError
         ? verdict('fail', [buildError])
         : el('p', { class: 'status-line', text: 'Message changed. Build the packet to inspect its layers.' }));
       return;
