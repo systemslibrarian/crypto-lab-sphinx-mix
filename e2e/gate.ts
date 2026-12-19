@@ -847,7 +847,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('Peel: at the sender, before any hop');
 
   await page.getByRole('button', { name: 'Peel one hop' }).click();
-  await expect(page.locator('#peel-progress')).toHaveText('Hop 1 / 3');
+  await expect(page.locator('#peel-progress')).toHaveText('Hop 1 / 3: Mix A forwarded the packet.');
   await expect(page.locator('#panel-peel .verdict-pass')).toContainText('MAC verified');
   await expect(page.locator('#panel-peel .histo')).toHaveCount(1);
   await scanAt('Peel: hop 1 — the measurement panel, hex diff and byte histogram');
@@ -856,11 +856,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('Peel: the shared-bytes disclosure open');
 
   await page.getByRole('button', { name: 'Peel one hop' }).click();
-  await expect(page.locator('#peel-progress')).toHaveText('Hop 2 / 3');
+  await expect(page.locator('#peel-progress')).toHaveText('Hop 2 / 3: Mix B forwarded the packet.');
   await scanAt('Peel: hop 2');
 
   await page.getByRole('button', { name: 'Peel one hop' }).click();
-  await expect(page.locator('#peel-progress')).toHaveText('Hop 3 / 3');
+  await expect(page.locator('#peel-progress')).toHaveText('Hop 3 / 3: Mix C delivered the sample. The identifier and 17 message bytes match.');
   await expect(page.getByRole('button', { name: 'Peel one hop' })).toBeDisabled();
   // 8488ca3 replaced the exit's "This was the exit" pass verdict with the
   // delivery itself: the heading, the delivery identifier, the recovered

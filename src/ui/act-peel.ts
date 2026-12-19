@@ -7,7 +7,7 @@
  * byte distribution, NOT as "they share no bytes", which is both false and
  * flaky (two pseudorandom 176-byte strings coincide at ~0.69 positions).
  */
-import { button, clear, disclosure, el, hexDump, histogram, kv, liveRegion, verdict } from './dom';
+import { button, clear, disclosure, el, hexDump, histogram, kv, verdict } from './dom';
 import { network } from './state';
 import { pathOf, directory } from '../sphinx/network';
 import { processPacket, type MixResult } from '../sphinx/mix';
@@ -52,8 +52,8 @@ export function renderPeel(root: HTMLElement): void {
     button('New packet', () => reset(), { class: 'btn btn-primary', id: 'peel-new' }),
     button('Peel one hop', () => advance(), { class: 'btn', id: 'peel-step' })
   );
-  const progress = el('p', { class: 'status-line', id: 'peel-progress' });
-  const out = liveRegion('peel-out');
+  const progress = el('p', { class: 'status-line', id: 'peel-progress', role: 'status' });
+  const out = el('div', { id: 'peel-out' });
   root.append(controls, progress, out);
   const stepBtn = controls.querySelector<HTMLButtonElement>('#peel-step')!;
 
@@ -87,11 +87,12 @@ export function renderPeel(root: HTMLElement): void {
     clear(out);
     stepBtn.disabled = !packet || hop >= PATH.length - 1;
     if (!expectedIdentifier) {
-      progress.textContent = '';
-      out.append(verdict('fail', ['Could not build a fresh sample. Try New packet again.']));
+      const message = 'Could not build a fresh sample. Try New packet again.';
+      progress.textContent = message;
+      out.append(verdict('fail', [message]));
       return;
     }
-    progress.textContent = hop < 0 ? 'At the sender — no hop taken yet' : `Hop ${hop + 1} / ${PATH.length}`;
+    const hopLabel = `Hop ${hop + 1} / ${PATH.length}`;
 
     const row = el('div', { class: 'hoprow' });
     PATH.forEach((name, i) => {
@@ -109,6 +110,7 @@ export function renderPeel(root: HTMLElement): void {
     ]));
 
     if (hop < 0) {
+      progress.textContent = 'At the sender — no hop taken yet';
       out.append(
         verdict('info', ['Press ', el('strong', { text: 'Peel one hop' }), ' to run the first mix.'])
       );
@@ -116,6 +118,7 @@ export function renderPeel(root: HTMLElement): void {
     }
 
     if (latest?.kind === 'drop') {
+      progress.textContent = `${hopLabel}: The relay discarded the packet (${latest.code}).`;
       const result = verdict('fail', [`Packet discarded: ${latest.code}.`]);
       result.id = 'peel-result';
       result.tabIndex = -1;
@@ -169,9 +172,14 @@ export function renderPeel(root: HTMLElement): void {
         kv([['Delivery identifier', toHex(latest.identifier)]])
       );
       if (delivery.message === null) {
+        progress.textContent = `${hopLabel}: ${t.mixName} reached the exit, but the payload format was rejected.`;
         out.append(verdict('fail', [`Payload format rejected: ${delivery.detail}.`]));
       } else {
         const messageMatches = equalBytes(delivery.message, SAMPLE_BYTES);
+        progress.textContent = `${hopLabel}: ${t.mixName} delivered the sample. ` +
+          (identifierMatches && messageMatches
+            ? `The identifier and ${SAMPLE_BYTES.length} message bytes match.`
+            : 'The identifier or message bytes differ.');
         out.append(
           kv([['Recovered message', new TextDecoder('utf-8', { ignoreBOM: true }).decode(delivery.message)]]),
           verdict(identifierMatches && messageMatches ? 'pass' : 'fail', [
@@ -188,6 +196,7 @@ export function renderPeel(root: HTMLElement): void {
       }));
       return;
     }
+    progress.textContent = `${hopLabel}: ${t.mixName} forwarded the packet.`;
     if (!t.betaOut) return;
 
     // ---- the measurement panel ------------------------------------------

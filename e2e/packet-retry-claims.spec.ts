@@ -58,6 +58,7 @@ test('Peel retires old delivery evidence and permits a retry', async ({ page }) 
   await page.evaluate(() => window.dispatchEvent(new Event('stop-classroom-randomness')));
   await fresh.click();
   await expect(out).toContainText('Could not build a fresh sample');
+  await expect(page.locator('#peel-progress')).toHaveText('Could not build a fresh sample. Try New packet again.');
   await expect(out).not.toContainText('Expected delivery identifier');
   await expect(out).not.toContainText('Routing completed at the exit');
   await expect(next).toBeDisabled();
