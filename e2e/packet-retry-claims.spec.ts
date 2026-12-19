@@ -100,3 +100,30 @@ test('Build preserves the message and enforces the packet’s UTF-8 byte limit',
   for (let step = 0; step < 3; step += 1) await next.click();
   await expect(output).toContainText('0 UTF-8 bytes');
 });
+
+test('Fixed length retires the previous route measurement if sampling fails', async ({ page }) => {
+  await page.getByRole('tab', { name: /Fixed length/ }).click();
+  const status = page.locator('#len-status');
+  const out = page.locator('#len-out');
+  const length = page.getByRole('combobox', { name: 'Path length', exact: true });
+  await expect(status).toContainText(/packet 1248 bytes.*for 3 hops/);
+  await out.locator('summary').click();
+
+  await page.evaluate(() => window.dispatchEvent(new Event('stop-classroom-randomness')));
+  await length.focus();
+  await length.selectOption('5');
+  await expect(status).toContainText('Could not measure a 5-hop packet.');
+  await expect(status).not.toContainText('for 3 hops');
+  await expect(out).toBeEmpty();
+  await expect(length).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-classroom-randomness')));
+  const scan = await new AxeBuilder({ page }).include('#len-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  const retry = page.locator('#len-rebuild');
+  await retry.press('Enter');
+  await expect(status).toContainText(/Header 224 bytes.*payload 1024 bytes.*packet 1248 bytes.*for 5 hops/);
+  await expect(out.locator('details')).toHaveAttribute('open', '');
+  await expect(retry).toBeFocused();
+});

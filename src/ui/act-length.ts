@@ -56,10 +56,23 @@ export function renderLength(root: HTMLElement): void {
   const out = el('div', { id: 'len-out' });
   root.append(route, status, out);
 
+  let detailsOpen = false;
+
   function render(): void {
-    const detailsOpen = out.querySelector('details')?.open ?? false;
+    detailsOpen = out.querySelector('details')?.open ?? detailsOpen;
     const names = MIX_NAMES.slice(0, hops);
-    const { build, packet } = createPacket(pathOf(network, names), Uint8Array.of(0x41), randomBytes(KAPPA));
+    let sample: ReturnType<typeof createPacket>;
+    try {
+      sample = createPacket(pathOf(network, names), Uint8Array.of(0x41), randomBytes(KAPPA));
+    } catch {
+      route.replaceChildren();
+      out.replaceChildren();
+      status.replaceChildren(verdict('fail', [
+        `Could not measure a ${hops}-hop packet. Rebuild with fresh packet randomness to try again.`,
+      ]));
+      return;
+    }
+    const { build, packet } = sample;
     const { alpha, beta, gamma } = packet.header;
     const headerBytes = alpha.length + beta.length + gamma.length;
     const payloadBytes = packet.payload.length;
