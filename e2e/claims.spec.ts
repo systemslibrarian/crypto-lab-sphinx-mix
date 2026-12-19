@@ -36,6 +36,30 @@ import { settle } from './gate';
  * evidence fixture IS a test.
  */
 
+test('the learner check distinguishes the routing MAC and delivery format', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  const question = page.locator('details').filter({ hasText: 'what does a valid routing-block MAC establish?' });
+  await question.locator('summary').press('Enter');
+  const result = question.getByRole('status');
+  await question.getByRole('button', { name: 'The relay authenticated the whole packet.' }).press('Enter');
+  await expect(result).toContainText('The payload is outside that check.');
+  const correct = question.getByRole('button', { name: 'The routing block passed. Payload format is checked separately.' });
+  await correct.press('Enter');
+  await expect(result).toContainText('Passing those format checks gives no evidence of who sent the message.');
+  await expect(correct).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('details').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await page.getByRole('tab', { name: 'Peel', exact: true }).press('Enter');
+  const step = page.getByRole('button', { name: 'Peel one hop' });
+  for (let i = 0; i < 3; i++) await step.press('Enter');
+  const output = page.locator('#peel-out');
+  await expect(output).toContainText('MAC verified — this routing block passed the check');
+  await expect(output).toContainText('all 17 message bytes match this sample');
+  await expect(output).toContainText('They do not authenticate the message.');
+});
+
 test('Build preserves keyboard focus at both ends of the layer walkthrough', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 844 });
   await boot(page);
@@ -327,7 +351,8 @@ test.describe('the page tells the truth', () => {
       expect(fillerLegend).toBe(filler);
 
       const recurrence = page.locator('#panel-length details').filter({ hasText: 'The filler recurrence' });
-      await recurrence.locator('summary').click();
+      if (hops === '1') await recurrence.locator('summary').click();
+      await expect(recurrence).toHaveAttribute('open', '');
       await expect(recurrence).toContainText('(2r+3)κ−1');
       const block = await recurrence.getByRole('group', { name: 'routing block arriving at the exit' }).innerText();
       const blockHex = block.replace(/\s/g, '');

@@ -796,11 +796,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await openDisclosure(page, /Check yourself/);
   await scanAt('learner check open, unanswered');
 
-  await page.locator('.check-opt', { hasText: 'the payload is MACed like the header' }).click();
+  await page.getByRole('button', { name: 'The relay authenticated the whole packet.' }).click();
   await expect(page.locator('#app .pill-bad').first()).toContainText('Not quite');
   await scanAt('learner check answered wrong — the Not quite pill');
 
-  await page.locator('.check-opt', { hasText: 'arrives destroyed' }).click();
+  await page.getByRole('button', { name: 'The routing block passed. Payload format is checked separately.' }).click();
   await expect(page.locator('#app .pill-ok').first()).toContainText('Correct');
   await scanAt('learner check answered right — the Correct pill');
 

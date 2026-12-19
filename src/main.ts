@@ -148,19 +148,19 @@ function learnerCheck(): HTMLElement {
   const opts = el('div', { class: 'check-opts' });
   const answers: [string, boolean, string][] = [
     [
-      'The next mix rejects it — the payload is MACed like the header',
+      'The relay authenticated the whole packet.',
       false,
-      'Not quite. γ covers the routing block and nothing else. Act 5 recomputes the MAC after a payload flip and it still matches.',
+      'This relay checks γ over the routing block. The payload is outside that check.',
     ],
     [
-      'Nothing on the path notices, and the payload arrives destroyed',
+      'The routing block passed. Payload format is checked separately.',
       true,
-      'Correct. No mix authenticates the payload, so it is forwarded normally through every remaining hop — and because LIONESS is a wide-block permutation, the changed output can differ throughout the 1024-byte payload. Individual bytes can still match by chance.',
+      'The MAC checks the routing block under this hop’s secret. At delivery the lab checks the payload’s length, zero prefix and declared message length. Passing those format checks gives no evidence of who sent the message.',
     ],
     [
-      'Nothing notices, and the payload arrives with that one bit flipped',
+      'The recipient has accepted the payload format.',
       false,
-      'That is what a STREAM CIPHER over the payload would do, and it is exactly the tagging channel Sphinx’s payload construction exists to close. Act 5 measures the difference.',
+      'The relay’s result precedes the delivery checks. Open Peel to see the routing result and the separate payload result.',
     ],
   ];
   for (const [label, ok, why] of answers) {
@@ -171,7 +171,7 @@ function learnerCheck(): HTMLElement {
     });
     opts.append(b);
   }
-  return disclosure('Check yourself: an attacker flips one bit of the payload. What happens?', [
+  return disclosure('Check yourself: what does a valid routing-block MAC establish?', [
     opts,
     result,
   ]);
