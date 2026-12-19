@@ -51,11 +51,13 @@ export function renderLength(root: HTMLElement): void {
     text: 'Packet size alone cannot distinguish these route lengths. Traffic observations, such as when packets are sent and received, can still reveal information. The original zero padding also leaves a separate clue inside the exit’s decrypted routing block.',
   }));
 
-  const out = liveRegion('len-out');
-  root.append(out);
+  const route = el('div');
+  const status = liveRegion('len-status');
+  const out = el('div', { id: 'len-out' });
+  root.append(route, status, out);
 
   function render(): void {
-    clear(out);
+    const detailsOpen = out.querySelector('details')?.open ?? false;
     const names = MIX_NAMES.slice(0, hops);
     const { build, packet } = createPacket(pathOf(network, names), Uint8Array.of(0x41), randomBytes(KAPPA));
     const { alpha, beta, gamma } = packet.header;
@@ -77,9 +79,9 @@ export function renderLength(root: HTMLElement): void {
         ])
       )
     );
-    out.append(row);
+    route.replaceChildren(row);
 
-    out.append(
+    status.replaceChildren(
       verdict(matchesProfile ? 'pass' : 'fail', [
         `Measured from the current sample: Header ${headerBytes} bytes · payload ${payloadBytes} bytes · packet ${packetBytes} bytes — for `,
         el('strong', { text: `${hops} hop${hops === 1 ? '' : 's'}` }),
@@ -150,20 +152,18 @@ export function renderLength(root: HTMLElement): void {
         })
       );
     }
-    out.append(card);
-
-    out.append(
-      disclosure('The filler recurrence, and why it has to be the sender that computes it', [
-        el('p', {
-          text: 'φ₀ is empty. φᵢ = (φᵢ₋₁ ‖ 0₂κ) ⊕ ρ(h_ρ(sᵢ₋₁))[(2(r−i)+3)κ … (2r+3)κ−1]. Each step appends 2κ zero bytes and XORs the tail of the previous hop’s keystream over the whole result. The slice endpoints are inclusive, as in the paper.',
-        }),
-        el('p', {
-          text: 'The sender derives all the hop secrets while building the packet. Each mix uses its own secret to unwrap and forward one layer. The next hop’s MAC checks the whole routing block, including the filler produced by the preceding hops.',
-        }),
-        el('p', { text: 'The full routing block arriving at the exit, before the exit unwraps it. The sender XORs the END marker, delivery identifier and zero padding with the exit’s keystream, then appends the filler shown above.' }),
-        hexDump(innerBeta, { limit: BETA_LEN, label: 'routing block arriving at the exit' }),
-      ])
-    );
+    const details = disclosure('The filler recurrence, and why it has to be the sender that computes it', [
+      el('p', {
+        text: 'φ₀ is empty. φᵢ = (φᵢ₋₁ ‖ 0₂κ) ⊕ ρ(h_ρ(sᵢ₋₁))[(2(r−i)+3)κ … (2r+3)κ−1]. Each step appends 2κ zero bytes and XORs the tail of the previous hop’s keystream over the whole result. The slice endpoints are inclusive, as in the paper.',
+      }),
+      el('p', {
+        text: 'The sender derives all the hop secrets while building the packet. Each mix uses its own secret to unwrap and forward one layer. The next hop’s MAC checks the whole routing block, including the filler produced by the preceding hops.',
+      }),
+      el('p', { text: 'The full routing block arriving at the exit, before the exit unwraps it. The sender XORs the END marker, delivery identifier and zero padding with the exit’s keystream, then appends the filler shown above.' }),
+      hexDump(innerBeta, { limit: BETA_LEN, label: 'routing block arriving at the exit' }),
+    ]);
+    details.open = detailsOpen;
+    out.replaceChildren(card, details);
   }
 
   render();

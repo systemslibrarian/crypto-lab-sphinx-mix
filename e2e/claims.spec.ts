@@ -568,6 +568,10 @@ test.describe('the page tells the truth', () => {
   test('retirement: changing the path length clears the stale filler figure', async ({ page }) => {
     await boot(page);
     await openAct(page, /Fixed length/, '#panel-length');
+    const panel = page.locator('#panel-length');
+    const status = panel.getByRole('status');
+    const details = panel.locator('details');
+    await details.locator('summary').press('Enter');
     const fillerAt = async (): Promise<number> =>
       intFrom(await page.locator('#panel-length .kv').innerText(), /Filler φ[^\n]*\s(\d+) bytes/);
 
@@ -577,8 +581,17 @@ test.describe('the page tells the truth', () => {
     const five = await fillerAt();
     expect(five).not.toBe(two);
     expect(five).toBe(2 * 4 * KAPPA);
-    await expect(page.locator('#panel-length .verdict-pass')).toContainText('5 hops');
-    await expect(page.locator('#panel-length .verdict-pass')).not.toContainText('2 hops');
+    await expect(status.getByRole('img')).toHaveCount(0);
+    await expect(status.locator('.verdict-pass')).toContainText('5 hops');
+    await expect(status.locator('.verdict-pass')).not.toContainText('2 hops');
+    await expect(details).toHaveJSProperty('open', true);
+    const rebuild = panel.getByRole('button', { name: 'Rebuild with fresh packet randomness' });
+    await rebuild.press('Enter');
+    await expect(rebuild).toBeFocused();
+    await expect(details).toHaveJSProperty('open', true);
+    const scan = await new AxeBuilder({ page }).include('#panel-length')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 
   test('no-op guard: re-selecting the same path length does not retire a fresh result', async ({ page }) => {

@@ -116,8 +116,8 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    and a **byte-distribution histogram**, with the coincidentally-matching bytes highlighted —
    not as "zero shared bytes", which is false and which a disclosure explains at length.
 3. **Fixed length** — Drive the path from one hop to five. The header, the payload and the
-   whole packet are byte-identical in size at every setting. A proportional bar shows how much
-   of the innermost routing block is real instructions and how much is filler, and the filler
+   whole packet keep their respective byte counts at every setting. A proportional bar compares
+   instructions plus padding with filler in the innermost routing block. The filler
    grows by exactly as much as the zero padding shrinks. The exit’s END marker and
    delivery identifier keep their sizes. Each forwarder appends 2κ keystream bytes and masks
    any earlier filler with its own stream. The sender precomputes the combined tail, following
