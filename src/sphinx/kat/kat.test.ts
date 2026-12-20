@@ -21,11 +21,9 @@ import { GAMMA_LEN } from '../params';
 const ascii = (s: string): Uint8Array => new TextEncoder().encode(s);
 
 /**
- * KATs run through THIS LAB'S wrappers, not through the library directly.
- *
- * That is the point of the exercise: `mulBase`, `rho` and `truncatedMac` are
- * the functions the packet format actually calls, and a KAT that bypassed them
- * to test the library would still pass if this lab wired the library up wrong.
+ * The wrapper cases exercise `mulBase`, `rho` and `truncatedMac` as used by
+ * the packet format. Separate dependency-level cases cover the alternate-nonce
+ * ChaCha20 vector, full HMAC and SHA-2.
  */
 describe('KAT — ristretto255 (RFC 9496 Appendix A.1)', () => {
   it('encodes all sixteen small multiples of the base point', () => {

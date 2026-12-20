@@ -3,9 +3,9 @@
  *
  * This teaching profile has no external packet test vectors. The Lightning
  * profile has separate published vectors in BOLT #4.
- * So the KATs here pin every PRIMITIVE the construction is assembled from, at
- * the exact call sites this lab uses, and the Sphinx layer above them is
- * covered by round-trip, failure-path and statistical property tests.
+ * Some vectors exercise the lab wrappers and others check the dependency
+ * directly. The assembled classroom packet format has separate round-trip,
+ * failure-path and statistical property checks.
  *
  * Saying which is which matters: a lab that called its own round-trip a "KAT"
  * would be claiming external validation it does not have.

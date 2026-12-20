@@ -353,12 +353,10 @@ tests** driving the production build in Chromium.
 
 The lab’s local Sphinx profile uses primitive known-answer tests and complete-packet round trips.
 [BOLT #4](https://github.com/lightning/bolts/blob/master/04-onion-routing.md) publishes test vectors
-for Lightning’s separate profile. Our KATs pin each **primitive** the teaching construction is
-assembled from, at the exact call sites this lab uses — through `mulBase`, `rho` and
-`truncatedMac`, not through the library directly, because a KAT that bypassed this lab's own
-wrappers would still pass if the library were wired up wrong. The Sphinx layer above them is
-covered by round-trip, failure-path and statistical property tests. Calling those KATs would be
-claiming external validation this construction does not have.
+for Lightning’s separate profile. The suite checks the classroom wrappers for ristretto255,
+zero-nonce ChaCha20 and the truncated HMAC. It also checks the dependency directly for the
+alternate-nonce ChaCha20 vector, full HMAC values and SHA-2 samples. The LIONESS permutation
+and the assembled classroom packets have separate round-trip and property checks.
 
 **Citations checked 15 November 2026:** the six rejected encodings are from
 [RFC 9496 Appendix A.2, "Invalid Encodings"](https://www.rfc-editor.org/rfc/rfc9496.html#appendix-A.2)
