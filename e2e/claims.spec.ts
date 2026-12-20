@@ -376,6 +376,7 @@ test.describe('the page tells the truth', () => {
   });
 
   test('the Hamming distance the Peel act prints is the distance between the two dumps it shows', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
     await boot(page);
     await openAct(page, /Peel/, '#panel-peel');
     await page.getByRole('button', { name: 'Peel one hop' }).click();
@@ -385,34 +386,34 @@ test.describe('the page tells the truth', () => {
     await expect(dumps).toHaveCount(2);
     const inBytes = await bytesFromDump(page, '#panel-peel .grid2 > div:nth-child(1) .hexblock');
     const outBytes = await bytesFromDump(page, '#panel-peel .grid2 > div:nth-child(2) .hexblock');
-    expect(inBytes.length).toBeGreaterThan(64);
+    expect(inBytes).toHaveLength(176);
     expect(outBytes.length).toBe(inBytes.length);
 
     const kvText = await page.locator('#panel-peel .card').last().locator('.kv').innerText();
     const printedBits = intFrom(kvText, /Hamming distance\s*(\d+) of/);
     const totalBits = intFrom(kvText, /of (\d+) bits/);
 
-    // The page prints the distance over the WHOLE 176-byte block; the dumps
-    // show the first 96 bytes. So the re-derivation is a bound, not equality:
-    // the visible prefix's differing bits cannot exceed the whole block's.
-    const visibleDiff = bitsDiffering(inBytes, outBytes);
-    expect(visibleDiff).toBeLessThanOrEqual(printedBits);
-    // ...and the prefix should itself be about half-random, which is the claim.
-    expect(visibleDiff).toBeGreaterThan(inBytes.length * 8 * 0.25);
+    expect(bitsDiffering(inBytes, outBytes)).toBe(printedBits);
 
     // The printed percentage must be the printed distance over the printed total.
     const pct = floatFrom(kvText, /\(([\d.]+)%\)/);
     expect(pct).toBeCloseTo((printedBits / totalBits) * 100, 1);
 
-    // The shared-byte count on screen must be the count in the visible dumps,
-    // bounded the same way, and its stated expectation must be blockLen/256.
     const shared = intFrom(kvText, /Bytes that happen to match\s*(\d+) of/);
     const blockLen = intFrom(kvText, /match\s*\d+ of (\d+)/);
+    expect(blockLen).toBe(inBytes.length);
     expect(totalBits).toBe(blockLen * 8);
-    const visibleShared = inBytes.filter((b, i) => b === outBytes[i]).length;
-    expect(visibleShared).toBeLessThanOrEqual(shared);
+    expect(inBytes.filter((b, i) => b === outBytes[i])).toHaveLength(shared);
     const expected = floatFrom(kvText, /expected about ([\d.]+)/);
     expect(expected).toBeCloseTo(blockLen / 256, 2);
+    const width = await page.locator('#panel-peel').evaluate(panel => ({
+      available: panel.clientWidth,
+      rendered: panel.scrollWidth,
+    }));
+    expect(width.rendered).toBeLessThanOrEqual(width.available);
+    const scan = await new AxeBuilder({ page }).include('#panel-peel')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 
   test('the Peel act’s histogram label carries the same counts as its bars', async ({ page }) => {
@@ -423,6 +424,11 @@ test.describe('the page tells the truth', () => {
     expect(label).toBeTruthy();
     const counts = [...label!.matchAll(/bin (\d+) (\d+)/g)].map((m) => Number(m[2]));
     expect(counts).toHaveLength(16);
+    const outBytes = await bytesFromDump(page, '#panel-peel .grid2 > div:nth-child(2) .hexblock');
+    const observedCounts = Array.from({ length: 16 }, (_, i) =>
+      outBytes.filter((byte) => (byte >> 4) === i).length
+    );
+    expect(counts).toEqual(observedCounts);
     const kvText = await page.locator('#panel-peel .card').last().locator('.kv').innerText();
     const blockLen = intFrom(kvText, /match\s*\d+ of (\d+)/);
     // parts-sum-to-whole: the bins are a partition of the block.

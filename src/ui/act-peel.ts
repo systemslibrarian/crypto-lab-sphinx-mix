@@ -212,12 +212,12 @@ export function renderPeel(root: HTMLElement): void {
       el('h3', { text: 'What an observer sees: input block versus output block' }),
       el('div', { class: 'grid2' }, [
         el('div', {}, [
-          el('h4', { text: 'β going in (first 96 bytes)' }),
-          hexDump(t.betaIn, { label: `${t.mixName} input routing block` }),
+          el('h4', { text: `β going in (${t.betaIn.length} bytes)` }),
+          hexDump(t.betaIn, { limit: t.betaIn.length, label: `${t.mixName} input routing block` }),
         ]),
         el('div', {}, [
-          el('h4', { text: 'β coming out, diffed against it' }),
-          hexDump(t.betaOut, { against: t.betaIn, label: `${t.mixName} output routing block` }),
+          el('h4', { text: `β coming out (${t.betaOut.length} bytes), compared byte by byte` }),
+          hexDump(t.betaOut, { limit: t.betaOut.length, against: t.betaIn, label: `${t.mixName} output routing block` }),
         ]),
       ]),
       el('p', { class: 'legend' }, [
@@ -233,6 +233,7 @@ export function renderPeel(root: HTMLElement): void {
     );
 
     panel.append(
+      el('p', { text: 'The counts use every byte displayed above. The expected counts use the independent uniform-byte reference model.' }),
       kv([
         [
           'Hamming distance',
