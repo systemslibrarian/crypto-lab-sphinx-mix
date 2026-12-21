@@ -1,0 +1,26 @@
+[
+  {
+    "doi": "10.1109/sp.2009.15",
+    "citation": "George Danezis, Ian Goldberg. Sphinx: A Compact and Provably Secure Mix Format. 2009 IEEE Symposium on Security and Privacy, 2009, pp. 269-282.",
+    "catalogId": "CL303",
+    "checkedUtc": "2026-12-21",
+    "label": "Sphinx packet construction",
+    "note": "The original IEEE conference paper describing the mix packet format."
+  },
+  {
+    "label": "ristretto255 component",
+    "citation": "H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023.",
+    "doi": "10.17487/RFC9496",
+    "catalogId": "CL18998",
+    "checkedUtc": "2026-12-21",
+    "note": "The group and encoding specification used by this implementation."
+  },
+  {
+    "doi": "10.17487/RFC2104",
+    "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997.",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "HMAC component",
+    "note": "The keyed-hash authentication specification."
+  }
+]

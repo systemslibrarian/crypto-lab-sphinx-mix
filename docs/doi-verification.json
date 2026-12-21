@@ -1,0 +1,75 @@
+{
+  "checkedUtc": "2026-12-21T14:03:26.348750+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.1109/sp.2009.15",
+      "crossrefDoi": "10.1109/sp.2009.15",
+      "title": "Sphinx: A Compact and Provably Secure Mix Format",
+      "authors": [
+        "George Danezis",
+        "Ian Goldberg"
+      ],
+      "year": 2009,
+      "crossrefIssued": {
+        "date-parts": [
+          [
+            2009,
+            5
+          ]
+        ]
+      },
+      "publisher": "IEEE",
+      "venue": "2009 IEEE Symposium on Security and Privacy",
+      "crossrefPages": "269-282",
+      "officialSource": "https://doi.org/10.1109/sp.2009.15",
+      "crossrefSource": "https://api.crossref.org/works/10.1109/sp.2009.15",
+      "catalogId": "CL303",
+      "catalogRowAtCheck": 411,
+      "officialMetadataSource": "https://github.com/UCL-InfoSec/sphinx",
+      "citation": "George Danezis, Ian Goldberg. Sphinx: A Compact and Provably Secure Mix Format. 2009 IEEE Symposium on Security and Privacy, 2009, pp. 269-282."
+    },
+    {
+      "catalogId": "CL18998",
+      "catalogRowAtCheck": 44031,
+      "doi": "10.17487/RFC9496",
+      "crossrefDoi": "10.17487/rfc9496",
+      "title": "The ristretto255 and decaf448 Groups",
+      "authors": [
+        "H. de Valence",
+        "J. Grigg",
+        "M. Hamburg",
+        "I. Lovecruft",
+        "G. Tankersley",
+        "F. Valsorda"
+      ],
+      "year": 2023,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc9496",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9496"
+    },
+    {
+      "doi": "10.17487/RFC2104",
+      "crossrefDoi": "10.17487/rfc2104",
+      "title": "HMAC: Keyed-Hashing for Message Authentication",
+      "crossrefTitle": [
+        "HMAC: Keyed-Hashing for Message Authentication"
+      ],
+      "authors": [
+        "H. Krawczyk",
+        "M. Bellare",
+        "R. Canetti"
+      ],
+      "year": 1997,
+      "publisher": "RFC Editor",
+      "venue": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc2104",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC2104",
+      "catalogId": "CL20103",
+      "catalogRowAtCheck": 44903,
+      "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997."
+    }
+  ]
+}
