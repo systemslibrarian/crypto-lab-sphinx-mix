@@ -92,6 +92,10 @@ test('Build preserves the message and enforces the packet’s UTF-8 byte limit',
 
   await message.press('End');
   await message.pressSequentially('x');
+  await expect(status).toContainText('Shorten the message to at most 1006 bytes before building.');
+  await expect(message).toHaveAccessibleDescription(/1007 of 1006 UTF-8 bytes.*Shorten the message/);
+  await expect(output).toBeEmpty();
+  await expect(next).toBeDisabled();
   await build.click();
   await expect(message).toHaveValue(exact + 'x');
   await expect(message).toHaveAttribute('aria-invalid', 'true');
@@ -106,6 +110,7 @@ test('Build preserves the message and enforces the packet’s UTF-8 byte limit',
 
   await message.fill('');
   await expect(message).toHaveAttribute('aria-invalid', 'false');
+  await expect(status).toContainText('Build the packet to inspect its layers.');
   await build.click();
   for (let step = 0; step < 3; step += 1) await next.click();
   await expect(output).toContainText('0 UTF-8 bytes');

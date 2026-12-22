@@ -55,11 +55,14 @@ export function renderBuild(root: HTMLElement): void {
 
   const backBtn = controls.querySelector<HTMLButtonElement>('#build-back')!;
   const nextBtn = controls.querySelector<HTMLButtonElement>('#build-next')!;
+  const shortenMessage = `Shorten the message to at most ${MAX_MESSAGE_LEN} bytes before building.`;
 
   function updateMessageNote(): void {
     const length = encoder.encode(msgInput.value).length;
-    msgInput.setAttribute('aria-invalid', String(length > MAX_MESSAGE_LEN));
-    messageNote.textContent = `${length} of ${MAX_MESSAGE_LEN} UTF-8 bytes. Line breaks are included as LF bytes.`;
+    const overLimit = length > MAX_MESSAGE_LEN;
+    msgInput.setAttribute('aria-invalid', String(overLimit));
+    messageNote.textContent = `${length} of ${MAX_MESSAGE_LEN} UTF-8 bytes. ` +
+      (overLimit ? shortenMessage : 'Line breaks are included as LF bytes.');
   }
 
   function rebuild(): void {
@@ -67,7 +70,7 @@ export function renderBuild(root: HTMLElement): void {
     const messageBytes = encoder.encode(msgInput.value);
     if (messageBytes.length > MAX_MESSAGE_LEN) {
       build = null;
-      render(`The message is ${messageBytes.length} UTF-8 bytes. Shorten it to at most ${MAX_MESSAGE_LEN} bytes, then build again.`);
+      render();
       msgInput.focus();
       return;
     }
@@ -108,8 +111,12 @@ export function renderBuild(root: HTMLElement): void {
     if (!build) {
       backBtn.disabled = true;
       nextBtn.disabled = true;
-      progress.replaceChildren(buildError
-        ? verdict('fail', [buildError])
+      const length = encoder.encode(msgInput.value).length;
+      const problem = buildError ?? (length > MAX_MESSAGE_LEN
+        ? `The message is ${length} UTF-8 bytes. ${shortenMessage}`
+        : undefined);
+      progress.replaceChildren(problem
+        ? verdict('fail', [problem])
         : el('p', { class: 'status-line', text: 'Message changed. Build the packet to inspect its layers.' }));
       return;
     }
