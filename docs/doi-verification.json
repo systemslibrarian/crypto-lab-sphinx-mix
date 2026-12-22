@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T14:03:26.348750+00:00",
+  "checkedUtc": "2026-12-22T01:22:55.018806+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -70,6 +70,64 @@
       "catalogId": "CL20103",
       "catalogRowAtCheck": 44903,
       "citation": "H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997."
+    },
+    {
+      "doi": "10.17487/RFC8439",
+      "crossrefDoi": "10.17487/rfc8439",
+      "title": "ChaCha20 and Poly1305 for IETF Protocols",
+      "authors": [
+        "Y. Nir",
+        "A. Langley"
+      ],
+      "editors": [],
+      "year": 2018,
+      "publisher": "RFC Editor",
+      "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, RFC Editor, 2018.",
+      "officialSource": "https://www.rfc-editor.org/info/rfc8439",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8439",
+      "catalogId": "CL18605",
+      "checkedUtc": "2026-12-22T01:22:55.018779+00:00",
+      "catalogRowAtCheck": 43638,
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T01:22:55.018803+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.1109/sp.2009.15",
+        "catalogId": "CL303",
+        "catalogRowAtCheck": 411,
+        "catalogReviewStatusAtCheck": "Read",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The original IEEE conference paper describing the mix packet format."
+      },
+      {
+        "doi": "10.17487/RFC9496",
+        "catalogId": "CL18998",
+        "catalogRowAtCheck": 44031,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The group and encoding specification used by this implementation."
+      },
+      {
+        "doi": "10.17487/RFC2104",
+        "catalogId": "CL20103",
+        "catalogRowAtCheck": 44903,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "The keyed-hash authentication specification."
+      },
+      {
+        "doi": "10.17487/RFC8439",
+        "catalogId": "CL18605",
+        "catalogRowAtCheck": 43638,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
+        "selectionReason": "Section 2.3 specifies the ChaCha20 block and stream function used for routing blocks and filler in this teaching profile. The lab’s HMAC and LIONESS payload construction are separately described; it does not use the RFC’s combined ChaCha20-Poly1305 AEAD profile."
+      }
+    ]
+  },
+  "enrichmentScope": "Minimum-four catalog selection of original construction papers and authoritative specifications for the components actually used. Bibliography-only work; scientific and rollout acceptance states unchanged."
 }

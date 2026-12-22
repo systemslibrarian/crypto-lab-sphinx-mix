@@ -22,5 +22,13 @@
     "checkedUtc": "2026-12-21",
     "label": "HMAC component",
     "note": "The keyed-hash authentication specification."
+  },
+  {
+    "label": "ChaCha20 routing-block stream",
+    "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, RFC Editor, 2018.",
+    "doi": "10.17487/RFC8439",
+    "catalogId": "CL18605",
+    "checkedUtc": "2026-12-22",
+    "note": "Section 2.3 specifies the ChaCha20 block and stream function used for routing blocks and filler in this teaching profile. The lab’s HMAC and LIONESS payload construction are separately described; it does not use the RFC’s combined ChaCha20-Poly1305 AEAD profile."
   }
 ]
