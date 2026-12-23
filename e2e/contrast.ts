@@ -628,8 +628,8 @@ export async function auditContrast(
      *
      * The `aria-hidden` elements on this page were enumerated rather than
      * assumed. Two carry characters: `.verdict-icon` (the OK / X / ! / i marks
-     * beside each verdict's own words) and `.tab-num` (the act number inside
-     * each tab button, so a screen reader hears "Peel" and not "2 Peel"). Two
+     * beside each verdict's own words) and `.exhibit-strip-num` (the act number
+     * inside each tab button, so a screen reader hears "Peel" and not "02 Peel"). Two
      * carry none: `.legend-swatch`, an empty colour chip, and the shared
      * header's two SVG marks — this walk ignores all three for want of text,
      * and `nontext.ts` judges the swatch as a bordered box. Every

@@ -14,9 +14,11 @@ import type { Page } from '@playwright/test';
  * `.tab-btn`, `.check-opt`, `.pill`, `.meter`, `.legend-swatch` and every
  * `input`/`select` — but tokens are discarded by overrides, and measuring
  * rather than trusting that is the whole reason this oracle exists. Four
- * shapes on this page override or bypass the token: the SELECTED `.tab-btn`
- * repaints its border the same colour as its own accent fill, so it has no
- * edge of its own and lives or dies by fill-versus-surround; `.btn-danger`
+ * shapes on this page override or bypass the token: each `.tab-btn` (a cell
+ * of the shared exhibit strip) paints only its top and left edges in the
+ * token, and the SELECTED one adds a 3px `--accent` bottom edge over the
+ * same fill as its neighbours, so a tab lives or dies by those edges against
+ * the cell beside it; `.btn-danger`
  * and the `.pill-*` states redraw theirs from a semantic tone; `.hopnode`
  * swaps between `--control-border`, `--accent`, `--ok` and `--bad` depending
  * on whether that hop peeled the packet or killed it; and `.histo-bar` and
@@ -512,11 +514,11 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // A side also has to be OPAQUE ENOUGH TO PAINT. `border: 1px solid
       // transparent` is a layout spacer, not a delineator — it reserves the
       // 1px a coloured state will later occupy so nothing shifts. This page
-      // does not use the spacer idiom today — every `.tab-btn` paints a real
-      // `--control-border` in its unselected state and an `--accent` one when
-      // selected — but the guard stays, because the first `border: 1px solid
-      // transparent` anyone adds would otherwise be counted as a delineator
-      // and report a phantom 1.00:1.
+      // uses it once: every `.tab-btn` reserves a 3px transparent bottom edge
+      // that turns `--accent` when the tab is selected, beside the real
+      // `--control-border` top and left edges it always paints. The guard is
+      // what keeps that unselected bottom edge from being counted as a
+      // delineator and reporting a phantom 1.00:1.
       const SIDES = ['top', 'right', 'bottom', 'left'] as const;
       const paintedSides = SIDES.filter((side) => {
         if (parseFloat(cs.getPropertyValue(`border-${side}-width`) || '0') <= 0) return false;

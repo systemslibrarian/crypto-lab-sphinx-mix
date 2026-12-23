@@ -665,8 +665,8 @@ export async function scan(page: Page, label: string): Promise<void> {
   // has exactly the shape they catch: a sticky `<header role="banner">` above
   // a `<div id="app">` whose first child is ANOTHER `<header>` (the hero,
   // demoted to `role="group"` at load) holding an `<aside class="cl-hero-why">`,
-  // plus two `<nav>`s (the shared actions and the tablist wrapper), one
-  // `<main>` and a footer.
+  // plus three `<nav>`s (the shared actions, the exhibit strip's tablist
+  // wrapper and Related demos), one `<main>` and a footer.
   const wcag = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const landmarks = await new AxeBuilder({ page })
     .withRules([

@@ -32,13 +32,13 @@ interface Act {
 // array; the a11y drive in e2e/gate.ts names each act and must be extended
 // by hand, which is deliberate -- an act nobody drove is an act nobody scanned.
 const ACTS: Act[] = [
-  { id: 'build', num: '1', label: 'Build a path', render: renderBuild },
-  { id: 'peel', num: '2', label: 'Peel', render: renderPeel },
-  { id: 'length', num: '3', label: 'Fixed length', render: renderLength },
-  { id: 'replay', num: '4', label: 'Replay', render: renderReplay },
-  { id: 'tagging', num: '5', label: 'Tagging', render: renderTagging },
-  { id: 'timing', num: '6', label: 'Timing correlation', render: renderTiming },
-  { id: 'leak', num: '7', label: 'Path length leak', render: renderLeak },
+  { id: 'build', num: '01', label: 'Build a path', render: renderBuild },
+  { id: 'peel', num: '02', label: 'Peel', render: renderPeel },
+  { id: 'length', num: '03', label: 'Fixed length', render: renderLength },
+  { id: 'replay', num: '04', label: 'Replay', render: renderReplay },
+  { id: 'tagging', num: '05', label: 'Tagging', render: renderTagging },
+  { id: 'timing', num: '06', label: 'Timing correlation', render: renderTiming },
+  { id: 'leak', num: '07', label: 'Path length leak', render: renderLeak },
 ];
 
 function hero(): HTMLElement {
@@ -193,9 +193,16 @@ function parameters(): HTMLElement {
   ]);
 }
 
-function tabs(): HTMLElement {
-  const nav = el('nav', { class: 'tabs-nav', 'aria-label': 'Acts' });
-  const tablist = el('div', { class: 'tablist', role: 'tablist', 'aria-label': 'Acts' });
+/**
+ * The exhibit strip (the shared lab layout): one tab per act, numbered 01 to
+ * 07 in an aria-hidden span so each tab is named by its title alone. `endOfMain`
+ * is the content that belongs to the acts -- the scope notice, the negative
+ * claim, the learner check, the failure codes and the parameters -- and closes
+ * <main>, before Further reading.
+ */
+function tabs(endOfMain: HTMLElement[]): HTMLElement {
+  const nav = el('nav', { 'aria-label': 'Acts' });
+  const tablist = el('div', { class: 'exhibit-strip', role: 'tablist', 'aria-label': 'Acts' });
   const main = el('main');
   const rendered = new Set<string>();
 
@@ -215,15 +222,20 @@ function tabs(): HTMLElement {
   const buttons = ACTS.map((act, i) => {
     const b = el('button', {
       type: 'button',
-      class: 'tab-btn',
+      class: 'tab-btn exhibit-strip-item',
       id: `tab-${act.id}`,
       role: 'tab',
       'aria-controls': `panel-${act.id}`,
       'aria-selected': i === 0 ? 'true' : 'false',
       tabindex: i === 0 ? '0' : '-1',
     });
-    b.append(el('span', { class: 'tab-num', 'aria-hidden': 'true', text: act.num }), act.label);
-    b.addEventListener('click', () => select(i));
+    b.append(el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true', text: act.num }), act.label);
+    b.addEventListener('click', () => {
+      select(i);
+      // Bring the act to the reader: its panel's top lands just under the
+      // sticky top bar (scroll-margin-top in style.css).
+      panels[i]!.scrollIntoView({ block: 'start' });
+    });
     b.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key;
       if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Home' && k !== 'End') return;
@@ -251,26 +263,26 @@ function tabs(): HTMLElement {
   }
 
   nav.append(tablist);
+  main.append(...endOfMain);
   select(0);
   const frag = document.createDocumentFragment();
   frag.append(nav, main);
   return el('div', {}, [frag]);
 }
 
-function footer(): HTMLElement {
-  return el('footer', { class: 'scripture-footer' }, [
-    el('p', {
-      text:
-        'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31',
-    }),
-  ]);
-}
-
 function mount(): void {
   const app = document.getElementById('app');
   if (!app) throw new Error('#app is missing');
   clear(app);
-  app.append(hero(), intro(), scopeNotice(), learnerCheck(), tabs(), negativeClaim(), failureReference(), parameters(), footer());
+  // Further reading, Related demos and the scripture footer follow #app in
+  // index.html, in the same .page-column.
+  // The plain-language intro stays before the strip, as in the shared layout's
+  // model; the scope notes and the reference disclosures close <main>.
+  app.append(
+    hero(),
+    intro(),
+    tabs([scopeNotice(), negativeClaim(), learnerCheck(), failureReference(), parameters()])
+  );
 }
 
 mount();
