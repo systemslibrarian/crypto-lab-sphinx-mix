@@ -230,11 +230,11 @@ function tabs(endOfMain: HTMLElement[]): HTMLElement {
       tabindex: i === 0 ? '0' : '-1',
     });
     b.append(el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true', text: act.num }), act.label);
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (event) => {
       select(i);
-      // Bring the act to the reader: its panel's top lands just under the
-      // sticky top bar (scroll-margin-top in style.css).
-      panels[i]!.scrollIntoView({ block: 'start' });
+      // Pointer activation jumps to the act. Keyboard activation keeps the
+      // focused tab visible so the reader can move into the panel with Tab.
+      if (event.detail > 0) panels[i]!.scrollIntoView({ block: 'start' });
     });
     b.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key;
