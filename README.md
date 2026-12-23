@@ -315,25 +315,6 @@ npm run test:claims  # the page-tells-the-truth suite
 
 ---
 
-## Related Demos
-
-* **Feistel Forge** — DES: a *balanced* sixteen-round Feistel network. **LIONESS, the wide-block
-  permutation protecting this lab's payload, is an unbalanced four-round Feistel network: the same
-  construction doing a different job.** Feistel Forge's first exhibit shows why the round function
-  `F` need not be invertible and the structure is still reversible — which is exactly the property
-  LIONESS relies on to use a stream cipher and a hash as its rounds. Read them together.
-* **Format Ward** — format-preserving encryption (SP 800-38G), the fleet's other Feistel, where
-  the round structure is the whole point.
-* **Blind Relay** — Oblivious HTTP. The other way to split metadata: two non-colluding parties,
-  no mixing, low latency. The complement to this lab's trade.
-* **ORAM Vault** and **Patron Shield** — hiding access patterns rather than routes.
-* **Ring Sign**, **Credential Veil**, **Traitor Trace** — anonymity and unlinkability at the
-  signature and credential layer rather than the network layer.
-* **ChaCha20 Stream** — the stream cipher this lab uses for `ρ` and inside LIONESS.
-* **Curve Lens** and **Point Arithmetic** — the elliptic-curve groundwork under ristretto255.
-
----
-
 ## Build & Verify
 
 **70 unit tests across 7 files, all passing**, plus **15 claims tests** and **2 accessibility
@@ -389,15 +370,17 @@ responsiveness budget, not a limit of the construction.
 
 ---
 
-*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original mix-network paper.** David Chaum. Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms. Communications of the ACM 24(2), 1981, pp. 84-90. [doi:10.1145/358549.358563](https://doi.org/10.1145/358549.358563). Presents the public-key technique that hides who a participant communicates with, as well as what is said, over an unsecured network, with untraceable return addresses; the relays this lab peels are mixes in this sense.
 - **Sphinx packet construction.** George Danezis, Ian Goldberg. Sphinx: A Compact and Provably Secure Mix Format. 2009 IEEE Symposium on Security and Privacy, 2009, pp. 269-282. [doi:10.1109/sp.2009.15](https://doi.org/10.1109/sp.2009.15). The original IEEE conference paper describing the mix packet format.
+- **Attacks on Sphinx and its security proof.** Christiane Kuhn, Martin Beck, Thorsten Strufe. Breaking and (Partially) Fixing Provably Secure Onion Routing. 2020 IEEE Symposium on Security and Privacy, 2020, pp. 168-185. [doi:10.1109/SP40000.2020.00039](https://doi.org/10.1109/SP40000.2020.00039). Shows that the proof strategy behind Sphinx and HORNET is broken, with an attack that breaks anonymity completely and an explanation of a known one; Exhibit 7's path-length count and marked-payload run come from this paper.
+- **Repaired Sphinx security proof.** Philip Scherer, Christiane Weis, Thorsten Strufe. Provable Security for the Onion Routing and Mix Network Packet Format Sphinx. Proceedings on Privacy Enhancing Technologies 2024(4), pp. 755-783. [doi:10.56553/popets-2024-0140](https://doi.org/10.56553/popets-2024-0140). Finds the Decisional Diffie-Hellman assumption insufficient for Sphinx, proves a slightly adapted Sphinx secure under Gap Diffie-Hellman, and gives the attack on sender privacy that the adaptations prevent; the page's note on what Sphinx does not prove links to this analysis.
+- **BEAR and LION wide-block ciphers.** Ross Anderson, Eli Biham. Two Practical and Provably Secure Block Ciphers: BEAR and LION. Fast Software Encryption, 1996, pp. 113-120. [doi:10.1007/3-540-60865-6_48](https://doi.org/10.1007/3-540-60865-6_48). The paper behind the LIONESS permutation that this lab runs over the payload, the wide-block cipher that turns Exhibit 5's flipped payload byte into unrecognisable corruption instead of a mark that survives to the exit.
 - **ristretto255 component.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496). The group and encoding specification used by this implementation.
 - **HMAC component.** H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997. [doi:10.17487/RFC2104](https://doi.org/10.17487/RFC2104). The keyed-hash authentication specification.
 - **ChaCha20 routing-block stream.** Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, RFC Editor, 2018. [doi:10.17487/RFC8439](https://doi.org/10.17487/RFC8439). Section 2.3 specifies the ChaCha20 block and stream function used for routing blocks and filler in this teaching profile. The lab’s HMAC and LIONESS payload construction are separately described; it does not use the RFC’s combined ChaCha20-Poly1305 AEAD profile.
@@ -405,3 +388,22 @@ responsiveness budget, not a limit of the construction.
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Feistel Forge](https://systemslibrarian.github.io/crypto-lab-feistel-forge/)
+- [Blind Relay](https://systemslibrarian.github.io/crypto-lab-blind-relay/)
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+- [Curve Lens](https://systemslibrarian.github.io/crypto-lab-curve-lens/)
+- [Ring Sign](https://systemslibrarian.github.io/crypto-lab-ring-sign/)
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

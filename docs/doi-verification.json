@@ -89,6 +89,79 @@
       "checkedUtc": "2026-12-22T01:22:55.018779+00:00",
       "catalogRowAtCheck": 43638,
       "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22."
+    },
+    {
+      "doi": "10.1145/358549.358563",
+      "title": "Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms",
+      "authors": [
+        "David Chaum"
+      ],
+      "year": 1981,
+      "venue": "Communications of the ACM",
+      "volume": "24",
+      "issue": "2",
+      "pages": "84-90",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/358549.358563",
+      "officialSource": "https://doi.org/10.1145/358549.358563",
+      "catalogId": "CL18632",
+      "citation": "David Chaum. Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms. Communications of the ACM 24(2), 1981, pp. 84-90.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-23; OpenAlex title, year and author agree."
+    },
+    {
+      "doi": "10.1109/SP40000.2020.00039",
+      "title": "Breaking and (Partially) Fixing Provably Secure Onion Routing",
+      "authors": [
+        "Christiane Kuhn",
+        "Martin Beck",
+        "Thorsten Strufe"
+      ],
+      "year": 2020,
+      "venue": "2020 IEEE Symposium on Security and Privacy",
+      "pages": "168-185",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/SP40000.2020.00039",
+      "officialSource": "https://doi.org/10.1109/SP40000.2020.00039",
+      "catalogId": "ARX-1910.13772v1",
+      "citation": "Christiane Kuhn, Martin Beck, Thorsten Strufe. Breaking and (Partially) Fixing Provably Secure Onion Routing. 2020 IEEE Symposium on Security and Privacy, 2020, pp. 168-185.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Published IEEE S&P version of the catalog row ARX-1910.13772v1 (arXiv 1910.13772, 2019); title and first author match; OpenAlex checked on 2026-12-23."
+    },
+    {
+      "doi": "10.56553/popets-2024-0140",
+      "title": "Provable Security for the Onion Routing and Mix Network Packet Format Sphinx",
+      "authors": [
+        "Philip Scherer",
+        "Christiane Weis",
+        "Thorsten Strufe"
+      ],
+      "year": 2024,
+      "venue": "Proceedings on Privacy Enhancing Technologies",
+      "volume": "2024",
+      "issue": "4",
+      "pages": "755-783",
+      "metadataSource": "https://api.openalex.org/works/doi:10.56553/popets-2024-0140",
+      "officialSource": "https://doi.org/10.56553/popets-2024-0140",
+      "catalogId": "ARX-2312.08028v1",
+      "citation": "Philip Scherer, Christiane Weis, Thorsten Strufe. Provable Security for the Onion Routing and Mix Network Packet Format Sphinx. Proceedings on Privacy Enhancing Technologies 2024(4), pp. 755-783.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Published PoPETs version of the catalog row ARX-2312.08028v1 (arXiv 2312.08028, 2023); title and first author match; OpenAlex checked on 2026-12-23."
+    },
+    {
+      "doi": "10.1007/3-540-60865-6_48",
+      "title": "Two practical and provably secure block ciphers: BEAR and LION",
+      "authors": [
+        "Ross J. Anderson",
+        "Eli Biham"
+      ],
+      "year": 1996,
+      "venue": "Fast Software Encryption",
+      "pages": "113-120",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-60865-6_48",
+      "officialSource": "https://doi.org/10.1007/3-540-60865-6_48",
+      "catalogId": "CL14735",
+      "citation": "Ross Anderson, Eli Biham. Two Practical and Provably Secure Block Ciphers: BEAR and LION. Fast Software Encryption, 1996, pp. 113-120.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-23 (the catalog row lists no authors; OpenAlex gives Ross J. Anderson and Eli Biham). OpenAlex has no abstract for this record."
     }
   ],
   "catalogSelection": {
@@ -126,6 +199,30 @@
         "catalogReviewStatusAtCheck": "Reviewed",
         "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
         "selectionReason": "Section 2.3 specifies the ChaCha20 block and stream function used for routing blocks and filler in this teaching profile. The lab’s HMAC and LIONESS payload construction are separately described; it does not use the RFC’s combined ChaCha20-Poly1305 AEAD profile."
+      },
+      {
+        "doi": "10.1145/358549.358563",
+        "catalogId": "CL18632",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-23; OpenAlex title, year and author agree.",
+        "selectionReason": "Presents the public-key technique that hides who a participant communicates with, as well as what is said, over an unsecured network, with untraceable return addresses; the relays this lab peels are mixes in this sense."
+      },
+      {
+        "doi": "10.1109/SP40000.2020.00039",
+        "catalogId": "ARX-1910.13772v1",
+        "identityStatus": "Published IEEE S&P version of the catalog row ARX-1910.13772v1 (arXiv 1910.13772, 2019); title and first author match; OpenAlex checked on 2026-12-23.",
+        "selectionReason": "Shows that the proof strategy behind Sphinx and HORNET is broken, with an attack that breaks anonymity completely and an explanation of a known one; Exhibit 7's path-length count and marked-payload run come from this paper."
+      },
+      {
+        "doi": "10.56553/popets-2024-0140",
+        "catalogId": "ARX-2312.08028v1",
+        "identityStatus": "Published PoPETs version of the catalog row ARX-2312.08028v1 (arXiv 2312.08028, 2023); title and first author match; OpenAlex checked on 2026-12-23.",
+        "selectionReason": "Finds the Decisional Diffie-Hellman assumption insufficient for Sphinx, proves a slightly adapted Sphinx secure under Gap Diffie-Hellman, and gives the attack on sender privacy that the adaptations prevent; the page's note on what Sphinx does not prove links to this analysis."
+      },
+      {
+        "doi": "10.1007/3-540-60865-6_48",
+        "catalogId": "CL14735",
+        "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-23 (the catalog row lists no authors; OpenAlex gives Ross J. Anderson and Eli Biham). OpenAlex has no abstract for this record.",
+        "selectionReason": "The paper behind the LIONESS permutation that this lab runs over the payload, the wide-block cipher that turns Exhibit 5's flipped payload byte into unrecognisable corruption instead of a mark that survives to the exit."
       }
     ]
   },

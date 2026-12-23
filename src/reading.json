@@ -1,11 +1,43 @@
 [
   {
+    "label": "Original mix-network paper",
+    "citation": "David Chaum. Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms. Communications of the ACM 24(2), 1981, pp. 84-90.",
+    "doi": "10.1145/358549.358563",
+    "catalogId": "CL18632",
+    "checkedUtc": "2026-12-23",
+    "note": "Presents the public-key technique that hides who a participant communicates with, as well as what is said, over an unsecured network, with untraceable return addresses; the relays this lab peels are mixes in this sense."
+  },
+  {
     "doi": "10.1109/sp.2009.15",
     "citation": "George Danezis, Ian Goldberg. Sphinx: A Compact and Provably Secure Mix Format. 2009 IEEE Symposium on Security and Privacy, 2009, pp. 269-282.",
     "catalogId": "CL303",
     "checkedUtc": "2026-12-21",
     "label": "Sphinx packet construction",
     "note": "The original IEEE conference paper describing the mix packet format."
+  },
+  {
+    "label": "Attacks on Sphinx and its security proof",
+    "citation": "Christiane Kuhn, Martin Beck, Thorsten Strufe. Breaking and (Partially) Fixing Provably Secure Onion Routing. 2020 IEEE Symposium on Security and Privacy, 2020, pp. 168-185.",
+    "doi": "10.1109/SP40000.2020.00039",
+    "catalogId": "ARX-1910.13772v1",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that the proof strategy behind Sphinx and HORNET is broken, with an attack that breaks anonymity completely and an explanation of a known one; Exhibit 7's path-length count and marked-payload run come from this paper."
+  },
+  {
+    "label": "Repaired Sphinx security proof",
+    "citation": "Philip Scherer, Christiane Weis, Thorsten Strufe. Provable Security for the Onion Routing and Mix Network Packet Format Sphinx. Proceedings on Privacy Enhancing Technologies 2024(4), pp. 755-783.",
+    "doi": "10.56553/popets-2024-0140",
+    "catalogId": "ARX-2312.08028v1",
+    "checkedUtc": "2026-12-23",
+    "note": "Finds the Decisional Diffie-Hellman assumption insufficient for Sphinx, proves a slightly adapted Sphinx secure under Gap Diffie-Hellman, and gives the attack on sender privacy that the adaptations prevent; the page's note on what Sphinx does not prove links to this analysis."
+  },
+  {
+    "label": "BEAR and LION wide-block ciphers",
+    "citation": "Ross Anderson, Eli Biham. Two Practical and Provably Secure Block Ciphers: BEAR and LION. Fast Software Encryption, 1996, pp. 113-120.",
+    "doi": "10.1007/3-540-60865-6_48",
+    "catalogId": "CL14735",
+    "checkedUtc": "2026-12-23",
+    "note": "The paper behind the LIONESS permutation that this lab runs over the payload, the wide-block cipher that turns Exhibit 5's flipped payload byte into unrecognisable corruption instead of a mark that survives to the exit."
   },
   {
     "label": "ristretto255 component",
