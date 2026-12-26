@@ -187,9 +187,10 @@ depends on the traffic model, the mixing strategy, and the adversary’s observa
 
 **<https://systemslibrarian.github.io/crypto-lab-sphinx-mix/>**
 
-Everything runs client-side. Build accepts up to 1,006 UTF-8 bytes and keeps oversized input in the editor so you can shorten it. You can step a built packet hop by
-hop and read the shared secret each mix derives, drive the path length from one to five and
-watch the header refuse to change size, replay a packet into a `REPLAY_DETECTED`, flip
+Everything runs client-side. Build accepts up to 1,006 UTF-8 bytes and keeps oversized input in the editor so you can shorten it. Build a path lets you inspect the layers of the packet for your message. Peel creates a separate
+three-hop sample and displays the shared secret each mix derives as that sample moves through the
+route. In Fixed Length, vary the path from one to five hops and watch the header stay the same size.
+Other panels let you replay a packet into a `REPLAY_DETECTED`, flip
 individual bytes of the header and the payload and compare what happens, run a mixnet
 under six different traffic configurations while an entropy meter reports what a passive
 observer learns, and let the last mix count the zero padding to read off the path length —

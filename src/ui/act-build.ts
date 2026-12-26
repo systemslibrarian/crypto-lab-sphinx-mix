@@ -26,7 +26,7 @@ export function renderBuild(root: HTMLElement): void {
     el('h2', { text: 'Build a path' }),
     el('p', {
       text:
-        'A sender picks three mixes and writes one routing instruction for each. The instruction for the LAST mix is written first, and every earlier one is wrapped around it — so the header is built from the last mix outward. Build the packet once, then use Next and Back to inspect its calculated layers in that order.',
+        'A sender picks three mixes and writes one routing instruction for each. The instruction for the LAST mix is written first, and every earlier one is wrapped around it — so the header is built from the last mix outward. Build the packet once, then use Next and Back to inspect its calculated layers in that order. The Peel panel creates its own three-hop sample. Your message stays in Build.',
     })
   );
 

@@ -114,6 +114,7 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   for (let i = 0; i < 3; i++) await build.getByRole('button', { name: /Next/ }).click();
   await expect(build.getByText(/Header complete/)).toBeVisible();
   await build.getByRole('textbox', { name: 'Message' }).fill('garden 🍋');
+  await expect(build.getByText(/The Peel panel creates its own three-hop sample/)).toBeVisible();
   await expect(build.getByText(/Header complete/)).toHaveCount(0);
   await expect(build.getByRole('button', { name: /Next/ })).toBeDisabled();
 
