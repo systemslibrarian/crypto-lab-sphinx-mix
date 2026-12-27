@@ -108,6 +108,11 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   await expect(intro).toContainText('Individual bytes can still match after a wide-block change.');
   await expect(intro).toContainText('Passing those checks establishes format only.');
   await expect(page.getByRole('complementary', { name: 'Why it matters' })).toContainText('This lesson uses its own teaching profile.');
+  const validation = page.locator('#packet-validation-scope');
+  await expect(validation).toContainText('individual primitives against published reference values');
+  await expect(validation).toContainText('Complete classroom packets are checked by building them, peeling each hop and comparing the recovered message.');
+  await expect(validation.getByRole('link', { name: 'Lightning BOLT #4' }))
+    .toHaveAttribute('href', 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md#test-vector');
 
   await openAct(page, /Build a path/, '#panel-build');
   const build = page.locator('#panel-build');
@@ -154,6 +159,7 @@ test('the introductory scope agrees with honest packet measurements', async ({ p
   }
   const scan = await new AxeBuilder({ page }).include('.callout-neg')
     .include('.intro')
+    .include('#packet-validation-scope')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
   const lengthScan = await new AxeBuilder({ page }).include('#panel-length')

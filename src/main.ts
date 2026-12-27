@@ -95,6 +95,14 @@ function scopeNotice(): HTMLElement {
       text:
         'What is real: the ristretto255 group operations, the per-hop blinding chain, the HMAC-SHA256 header MACs, the ChaCha20 filler and routing-block keystream, the LIONESS wide-block permutation, every failure check, and every packet built or peeled anywhere on this page. All of it runs in your browser; no key material leaves the tab, and there is no backend to send it to.',
     }),
+    el('p', { id: 'packet-validation-scope' }, [
+      'The test suite checks individual primitives against published reference values. Complete classroom packets are checked by building them, peeling each hop and comparing the recovered message. ',
+      el('a', {
+        href: 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md#test-vector',
+        text: 'Lightning BOLT #4',
+      }),
+      ' publishes test vectors for its own packet format.',
+    ]),
     el('p', {
       text:
         'What is simulated: the traffic, relay scheduling, and observer. Act 6 queues all packets before the first round. The mixes process the queues and release pools in integer rounds. The packets are constructed and processed with the teaching format. The timing and sender uncertainty come from the configured model.',
