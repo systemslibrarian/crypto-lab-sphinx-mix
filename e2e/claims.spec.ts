@@ -608,7 +608,9 @@ test.describe('the page tells the truth', () => {
     await openAct(page, /Fixed length/, '#panel-length');
     const panel = page.locator('#panel-length');
     const status = panel.getByRole('status');
-    const details = panel.locator('details');
+    const details = panel.locator('details').filter({
+      has: page.locator('summary').filter({ hasText: /^The filler recurrence/ }),
+    });
     await details.locator('summary').press('Enter');
     const fillerAt = async (): Promise<number> =>
       intFrom(await page.locator('#panel-length .kv').innerText(), /Filler φ[^\n]*\s(\d+) bytes/);
