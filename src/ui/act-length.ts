@@ -51,6 +51,20 @@ export function renderLength(root: HTMLElement): void {
     text: 'Packet size alone cannot distinguish these route lengths. Traffic observations, such as when packets are sent and received, can still reveal information. The original zero padding also leaves a separate clue inside the exit’s decrypted routing block.',
   }));
 
+  root.append(disclosure('Compare with Lightning’s v0 HTLC onion', [
+    el('p', { id: 'lightning-packet-comparison' }, [
+      `This lab’s ${PACKET_LEN.toLocaleString('en-US')}-byte teaching packet includes a ${BETA_LEN}-byte routing block and a ${KAPPA}-byte header MAC. ` +
+        'Lightning’s v0 HTLC format puts a 1,300-byte routing-information field inside a 1,366-byte onion packet. ' +
+        'The other fields are a one-byte version, a 33-byte compressed public key and a 32-byte outer HMAC. ' +
+        'These are the onion packet sizes for the two formats. A network transmission can carry additional headers. ',
+      el('a', {
+        href: 'https://github.com/lightning/bolts/blob/master/04-onion-routing.md#packet-structure',
+        text: 'Lightning BOLT #4, Packet Structure',
+      }),
+      '.',
+    ]),
+  ]));
+
   const route = el('div');
   const status = liveRegion('len-status');
   const out = el('div', { id: 'len-out' });

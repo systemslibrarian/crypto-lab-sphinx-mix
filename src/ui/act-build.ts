@@ -223,7 +223,7 @@ export function renderBuild(root: HTMLElement): void {
           ['α₀ (group element)', toHex(b.packet.header.alpha)],
           ['γ₀ (MAC, 16 B)', toHex(b.packet.header.gamma)],
           ['Message in the payload', `${new DataView(b.plaintext.buffer, b.plaintext.byteOffset, b.plaintext.length).getUint16(KAPPA)} UTF-8 bytes`],
-          ['Total on the wire', `${HEADER_LEN + PAYLOAD_LEN} bytes`],
+          ['Teaching packet size', `${HEADER_LEN + PAYLOAD_LEN} bytes before network headers`],
         ])
       );
       out.append(
