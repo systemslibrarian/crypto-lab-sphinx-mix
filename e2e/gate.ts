@@ -292,7 +292,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // -- The page really rendered -------------------------------------------
   await expect(page.locator('main')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it -- a skip link
@@ -312,7 +312,8 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
 
   // -- The arrival state: act 1 active, six acts unrendered ----------------
   // `renderBuild` builds a real packet at mount and parks the stepper at step
-  // 0. The other six panels are lazily rendered: hidden AND EMPTY until their
+  // 0. The Challenge has its own tests in challenge.spec.ts.
+  // The other six panels are lazily rendered: hidden AND EMPTY until their
   // tab is first activated -- asserted, because "empty" is this lab's tell
   // that a renderer threw (see `watchPageErrors`).
   await expect(page.locator('#build-progress')).toHaveText('Step 0 / 3');
@@ -338,7 +339,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // before its only scan, so the state every reader actually arrives at was
   // never scanned.
   await expect(page.locator('details[open]')).toHaveCount(0);
-  await expect(page.locator('details')).toHaveCount(3);
+  await expect(page.locator('details:not(#challenge *)')).toHaveCount(3);
 
   await settle(page);
   await expectNotBlank(page, 'first paint');

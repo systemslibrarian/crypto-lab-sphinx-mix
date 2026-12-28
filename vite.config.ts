@@ -1,9 +1,16 @@
 import { defineConfig, configDefaults } from 'vitest/config';
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';
 
 // base must match the GitHub Pages project subpath:
 // https://systemslibrarian.github.io/crypto-lab-sphinx-mix/
 export default defineConfig({
   base: '/crypto-lab-sphinx-mix/',
+  worker: { format: 'es' as const },
+  plugins: [
+    pyodideAssets(),
+    pythonKit({ directory: 'python', fileName: 'sphinx-mix-python-kit.zip', prefix: 'sphinx-mix-python-kit' }),
+  ],
   test: {
     // Colocated unit tests only; the Playwright specs in e2e/ are not Vitest.
     include: ['src/**/*.test.ts'],

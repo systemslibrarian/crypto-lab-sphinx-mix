@@ -2,7 +2,7 @@
  * Sphinx Mix — page shell.
  *
  * Builds the hero, the plain-language on-ramp, the honest-scoping notice, the
- * seven acts, the negative claim and the failure-code reference. Panels render
+ * seven acts, the Challenge, the negative claim and the failure-code reference. The acts render
  * LAZILY on first activation; a tab that has never been clicked holds an empty
  * container, which is deliberate — it keeps first paint cheap and it is what
  * the accessibility gate drives through.
@@ -17,6 +17,7 @@ import { renderTagging } from './ui/act-tagging';
 import { renderTiming } from './ui/act-timing';
 import { renderLeak } from './ui/act-leak';
 import { FAILURE_CODES, FAILURE_TEXT } from './sphinx/errors';
+import { mountSphinxMixChallenge } from './student-challenge';
 import { HEADER_LEN, KAPPA, MAX_HOPS, PACKET_LEN, PAYLOAD_LEN } from './sphinx/params';
 
 interface Act {
@@ -39,6 +40,8 @@ const ACTS: Act[] = [
   { id: 'tagging', num: '05', label: 'Tagging', render: renderTagging },
   { id: 'timing', num: '06', label: 'Timing correlation', render: renderTiming },
   { id: 'leak', num: '07', label: 'Path length leak', render: renderLeak },
+  // Not lazy: `mount` fills this panel, because its callout stands under the hero on arrival.
+  { id: 'challenge', num: '08', label: 'Challenge', render: () => {} },
 ];
 
 function hero(): HTMLElement {
@@ -203,7 +206,7 @@ function parameters(): HTMLElement {
 
 /**
  * The exhibit strip (the shared lab layout): one tab per act, numbered 01 to
- * 07 in an aria-hidden span so each tab is named by its title alone. `endOfMain`
+ * 08 in an aria-hidden span so each tab is named by its title alone. `endOfMain`
  * is the content that belongs to the acts -- the scope notice, the negative
  * claim, the learner check, the failure codes and the parameters -- and closes
  * <main>, before Further reading.
@@ -291,6 +294,11 @@ function mount(): void {
     intro(),
     tabs([scopeNotice(), negativeClaim(), learnerCheck(), failureReference(), parameters()])
   );
+
+  // The callout, #challenge and shared programs open the Challenge's own tab.
+  const challenge = el('section', { id: 'challenge' });
+  document.getElementById('panel-challenge')!.append(challenge);
+  mountSphinxMixChallenge(challenge, () => document.getElementById('tab-challenge')!.click());
 }
 
 mount();

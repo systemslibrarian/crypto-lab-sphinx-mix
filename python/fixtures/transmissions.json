@@ -1,0 +1,62 @@
+{
+ "about": "Transmissions with endings worked out by hand from the rules that the page gives in exhibits 4 and 5: a mix first checks the MAC of the routing block, then looks for the tag of the shared secret in its memory, and remembers the tag only if both checks passed. No mix checks the payload. The page and the kit both have to reproduce them.",
+ "scenarios": [
+  {
+   "why": "Each mix remembers what it accepted, also the exit. A tag belongs to one packet, so another packet through the same mix is new.",
+   "paths": {"P1": ["Mix A", "Mix B", "Mix C"], "P2": ["Mix B", "Mix D"]},
+   "transmissions": [
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix C", "change": null, "forget": []},
+    {"packet": "P2", "start": "Mix B", "change": null, "forget": []}
+   ],
+   "answers": ["delivered", "REPLAY_DETECTED at Mix A", "REPLAY_DETECTED at Mix C", "delivered"]
+  },
+  {
+   "why": "The MAC is checked before the memory. A forged copy is refused and leaves no trace, so the genuine packet still arrives.",
+   "paths": {"P1": ["Mix A", "Mix B", "Mix C"]},
+   "transmissions": [
+    {"packet": "P1", "start": "Mix A", "change": {"part": "beta", "before": "Mix A"}, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": {"part": "gamma", "before": "Mix A"}, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []}
+   ],
+   "answers": ["HMAC_FAIL at Mix A", "delivered", "HMAC_FAIL at Mix A", "REPLAY_DETECTED at Mix A"]
+  },
+  {
+   "why": "A change on the way: Mix A and Mix B accepted the packet before Mix C refused it. So A and B remember it, and C and D do not.",
+   "paths": {"P1": ["Mix A", "Mix B", "Mix C", "Mix D"]},
+   "transmissions": [
+    {"packet": "P1", "start": "Mix A", "change": {"part": "beta", "before": "Mix C"}, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix C", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix B", "change": null, "forget": []}
+   ],
+   "answers": ["HMAC_FAIL at Mix C", "REPLAY_DETECTED at Mix A", "delivered", "REPLAY_DETECTED at Mix B"]
+  },
+  {
+   "why": "No mix checks the payload, and the tag comes from the shared secret. A copy with a changed payload is accepted, remembered, and only fails the format check at the exit.",
+   "paths": {"P1": ["Mix E", "Mix B"], "P2": ["Mix D", "Mix B", "Mix A"]},
+   "transmissions": [
+    {"packet": "P1", "start": "Mix E", "change": {"part": "payload", "before": "Mix E"}, "forget": []},
+    {"packet": "P1", "start": "Mix E", "change": null, "forget": []},
+    {"packet": "P2", "start": "Mix D", "change": {"part": "payload", "before": "Mix A"}, "forget": []},
+    {"packet": "P2", "start": "Mix A", "change": {"part": "payload", "before": "Mix A"}, "forget": []},
+    {"packet": "P2", "start": "Mix B", "change": {"part": "beta", "before": "Mix A"}, "forget": []}
+   ],
+   "answers": ["format rejected", "REPLAY_DETECTED at Mix E", "format rejected", "REPLAY_DETECTED at Mix A", "REPLAY_DETECTED at Mix B"]
+  },
+  {
+   "why": "A mix that forgets accepts an old packet again, but the next mix still remembers it.",
+   "paths": {"P1": ["Mix A", "Mix B", "Mix C"]},
+   "transmissions": [
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": ["Mix A"]},
+    {"packet": "P1", "start": "Mix A", "change": null, "forget": []},
+    {"packet": "P1", "start": "Mix B", "change": null, "forget": ["Mix B", "Mix C"]},
+    {"packet": "P1", "start": "Mix B", "change": {"part": "gamma", "before": "Mix C"}, "forget": ["Mix B"]}
+   ],
+   "answers": ["delivered", "REPLAY_DETECTED at Mix B", "REPLAY_DETECTED at Mix A", "delivered", "HMAC_FAIL at Mix C"]
+  }
+ ]
+}

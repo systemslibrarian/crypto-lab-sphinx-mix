@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-28T01:40:10.236Z",
+  "testFile": "src/challenge",
+  "sourceSha256": "70a215f7747e3b0d9491a5df8eaadf4aa4e55a4881354474b52c79eb8bee80fb",
+  "baselineArtifactSha256": "e5118aca4b19c6fe2b8c69dd0bc3317fde11a42cdad12ea1e36ec280cfcdf148",
+  "restoredArtifactSha256": "e5118aca4b19c6fe2b8c69dd0bc3317fde11a42cdad12ea1e36ec280cfcdf148",
+  "mutations": [
+    {
+      "name": "a game with a wrong prediction is won",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "fb07fe6ae59693a9238de1b9b62e915e1193007d03bb4aa147948b1d168ba99c",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "a wrong prediction counts as right",
+      "file": "src/challenge/how-does-it-end.ts",
+      "artifactSha256": "1364e64fd1d94e4f377a8283151f42439282c0d97c00956f2972122795457e08",
+      "failedTest": "is won in fresh games by following the mixes, and never when a forged copy is remembered"
+    },
+    {
+      "name": "a restart forgets nothing",
+      "file": "src/challenge/how-does-it-end.ts",
+      "artifactSha256": "e61fb8fa90f9e010101d98c479461c3e39bdddf8646361887f657cd9c1eaf6b1",
+      "failedTest": "reproduces every transmission that was worked out by hand, with real packets and mixes"
+    },
+    {
+      "name": "every copy is the one that the sender sent",
+      "file": "src/challenge/how-does-it-end.ts",
+      "artifactSha256": "54581e9056171f75bd654e2342ed432a51049a611bb65ecf607193aed0d259dc",
+      "failedTest": "reproduces every transmission that was worked out by hand, with real packets and mixes"
+    },
+    {
+      "name": "the exit does not read the message",
+      "file": "src/challenge/how-does-it-end.ts",
+      "artifactSha256": "5037dd9f9330397c4dfe6f7e3e013991fa504d698ad6df5c986a8ecba009eda5",
+      "failedTest": "reproduces every transmission that was worked out by hand, with real packets and mixes"
+    }
+  ],
+  "allKilled": true
+}

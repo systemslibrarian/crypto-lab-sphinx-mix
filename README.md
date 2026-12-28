@@ -153,9 +153,37 @@ anonymity-set entropy exactly 0 bits — and it is asserted as a test, not merel
    A second card runs the same paper's payload attack: one marked packet
    among three, every MAC green, exactly one failed integrity check at the far end.
 
+8. **Challenge** — Write a Python program that predicts how eight recorded packets end when an
+   attacker sends them again.
+
 Plus, on the page itself: a plain-language "what is a mix network" intro, a break-it-yourself
 learner check, the five failure codes with their explanations, and the parameters the lab runs
 at.
+
+---
+
+## Challenge: How Does Each Transmission End?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-sphinx-mix/#challenge) lets students write and run Python in the page. It has one exercise, at advanced level.
+
+| The program receives | It must return |
+| --- | --- |
+| the paths of three recorded packets, and eight transmissions, each with the mix that gets the copy first, the part that is changed on the way and the mixes that restart | a list of eight endings: `"delivered"`, `"format rejected"`, `"HMAC_FAIL at Mix A"` or `"REPLAY_DETECTED at Mix A"`, with the name of the mix |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then makes five mixes with fresh keys, builds real packets and sends everything through the mixes, one transmission after the other.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | It keeps one memory for each mix and follows every packet from mix to mix. |
+| The starter, which answers `"delivered"` for everything | none | In every game all four kinds of ending appear. |
+| A program in which a mix remembers a forged copy | none | In every game a genuine packet follows a forged one at the same mix. |
+| The best guess without the facts | almost none | In a test of 3,000 games no list of answers came twice. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The game never touches the packets and mixes of the acts above.
+
+The rules of the game are in `src/challenge/how-does-it-end.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `sphinx-mix-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ---
 
@@ -318,8 +346,8 @@ npm run test:claims  # the page-tells-the-truth suite
 
 ## Build & Verify
 
-**70 unit tests across 7 files, all passing**, plus **15 claims tests** and **2 accessibility
-tests** driving the production build in Chromium.
+**96 unit tests, all passing**, plus **claims tests**, **accessibility tests** and the tests of the
+Challenge driving the production build in Chromium.
 
 | Suite | File | Covers |
 |---|---|---|
@@ -352,6 +380,13 @@ disclosure through its own `<summary>`, drives every panel through its real tab 
 asserts axe's `incomplete` bucket alongside `violations` — with an arithmetic composite-aware
 contrast walk, a per-side non-text-contrast oracle, a reflow check and a keyboard-reachability
 check for scrolling regions, none of which axe has a rule for.
+
+The Challenge adds:
+
+- 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 15 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 14 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 ---
 
