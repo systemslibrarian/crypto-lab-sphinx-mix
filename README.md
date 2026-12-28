@@ -176,7 +176,7 @@ A game is won only when all answers agree with the lab. The lab computes no outc
 | --- | --- | --- |
 | The worked solution | every game | It keeps one memory for each mix and follows every packet from mix to mix. |
 | The starter, which answers `"delivered"` for everything | none | In every game all four kinds of ending appear. |
-| A program in which a mix remembers a forged copy | none | In every game a genuine packet follows a forged one at the same mix. |
+| A program in which a mix remembers a forged copy | none | In every game a packet with a good MAC follows a forged copy of it at the same mix. |
 | The best guess without the facts | almost none | In a test of 3,000 games no list of answers came twice. |
 
 The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The game never touches the packets and mixes of the acts above.
@@ -340,7 +340,7 @@ npm run test:claims  # the page-tells-the-truth suite
 ```
 
 `npm run test:a11y` and `npm run test:claims` both build first and serve the result on port
-4646, so what they judge is what ships.
+4203, so what they judge is what ships.
 
 ---
 

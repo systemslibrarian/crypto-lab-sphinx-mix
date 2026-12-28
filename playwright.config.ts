@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
  *   - a11y   — the axe WCAG gate, Chromium only (a deterministic gate).
  *   - claims — the page-tells-the-truth suite (§4.1b).
  *
- * Port 4646 is unique to this lab across the fleet (never the Vite default
+ * Port 4203 is unique to this lab across the fleet (never the Vite default
  * 4173: with 190 labs side by side a shared port means `reuseExistingServer`
  * silently scans a different lab's preview).
  */
